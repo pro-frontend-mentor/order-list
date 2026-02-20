@@ -1,32 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { products } from "../../mockData.js";
 import { formatPrice } from "../../utils/formatters.js";
-import {
-  Modal,
-  TextInput,
-  Select,
-  Button,
-  Group,
-  Stack,
-  Paper,
-  Text,
-  NumberInput,
-  Divider,
-} from "@mantine/core";
-import {
-  STATUS_OPTIONS,
-  DEFAULT_FORM_STATE,
-  DEFAULT_QUANTITY,
-} from "../../constants/orderForm.js";
-import {
-  createUserOptions,
-  createProductOptions,
-  calculateTotalAmount,
-  validateForm,
-  addItemToOrder,
-  removeItemFromOrder,
-  updateItemQuantity,
-} from "../../utils/components/orderForm.js";
+import { Modal, TextInput, Select, Button, Group, Stack, Paper, Text, NumberInput, Divider } from "@mantine/core";
+import { STATUS_OPTIONS, DEFAULT_FORM_STATE, DEFAULT_QUANTITY } from "../../constants/orderForm.js";
+import { createUserOptions, createProductOptions, calculateTotalAmount, validateForm, addItemToOrder, removeItemFromOrder, updateItemQuantity } from "../../utils/components/orderForm.js";
 
 const OrderForm = ({ order, onSubmit, onCancel }) => {
   const [formData, setFormData] = useState(DEFAULT_FORM_STATE);
@@ -76,19 +53,12 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
     setFormData((prev) => ({ ...prev, items: newItems }));
   };
 
-  const userOptions = createUserOptions();
+  const userOptions = useMemo(() => createUserOptions(), []);
 
-  const productOptions = createProductOptions();
-
-  console.log("rerender");
+  const productOptions = useMemo(() => createProductOptions(), []);
 
   return (
-    <Modal
-      opened={true}
-      onClose={onCancel}
-      title={order ? "Редактировать заказ" : "Создать заказ"}
-      size="lg"
-    >
+    <Modal opened={true} onClose={onCancel} title={order ? "Редактировать заказ" : "Создать заказ"} size="lg">
       <form onSubmit={handleSubmit}>
         <Stack gap="md">
           <Select
@@ -119,14 +89,7 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
             withAsterisk
           />
 
-          <Select
-            label="Статус"
-            data={STATUS_OPTIONS}
-            value={formData.status}
-            onChange={(value) =>
-              setFormData((prev) => ({ ...prev, status: value }))
-            }
-          />
+          <Select label="Статус" data={STATUS_OPTIONS} value={formData.status} onChange={(value) => setFormData((prev) => ({ ...prev, status: value }))} />
 
           <div>
             <Text fw={500} size="sm" mb="xs">
@@ -134,20 +97,8 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
             </Text>
 
             <Group mb="md">
-              <Select
-                placeholder="Выберите товар"
-                data={productOptions}
-                value={selectedProduct}
-                onChange={setSelectedProduct}
-                style={{ flex: 1, minWidth: 200 }}
-              />
-              <NumberInput
-                placeholder="Кол-во"
-                value={quantity}
-                onChange={(value) => setQuantity(value || 1)}
-                min={1}
-                w={80}
-              />
+              <Select placeholder="Выберите товар" data={productOptions} value={selectedProduct} onChange={setSelectedProduct} style={{ flex: 1, minWidth: 200 }} />
+              <NumberInput placeholder="Кол-во" value={quantity} onChange={(value) => setQuantity(value || 1)} min={1} w={80} />
               <Button onClick={addItem} disabled={!selectedProduct}>
                 Добавить
               </Button>
@@ -172,18 +123,7 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
                             <Text size="sm" c="dimmed">
                               {formatPrice(item.price)} ×
                             </Text>
-                            <NumberInput
-                              value={item.quantity}
-                              onChange={(value) =>
-                                handleUpdateItemQuantity(
-                                  item.productId,
-                                  value || 0,
-                                )
-                              }
-                              min={1}
-                              w={80}
-                              size="xs"
-                            />
+                            <NumberInput value={item.quantity} onChange={(value) => handleUpdateItemQuantity(item.productId, value || 0)} min={1} w={80} size="xs" />
                             <Text size="sm" c="dimmed">
                               шт.
                             </Text>
@@ -193,12 +133,7 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
                           <Text fw={600} size="lg">
                             {formatPrice(item.price * item.quantity)}
                           </Text>
-                          <Button
-                            color="red"
-                            variant="light"
-                            size="xs"
-                            onClick={() => removeItem(item.productId)}
-                          >
+                          <Button color="red" variant="light" size="xs" onClick={() => removeItem(item.productId)}>
                             Удалить
                           </Button>
                         </Group>

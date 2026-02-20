@@ -1,15 +1,7 @@
-import {
-  formatPrice,
-  formatDate,
-  formatOrderStatus,
-  getStatusColor,
-} from "../../utils/formatters.js";
+import { formatPrice, formatDate, formatOrderStatus, getStatusColor } from "../../utils/formatters.js";
 import { Table, Badge, Button, Group, Stack, Text } from "@mantine/core";
-import {
-  BUTTON_VARIANTS,
-  BUTTON_COLORS,
-  BUTTON_SIZE,
-} from "../../constants/orderRow.js";
+import { BUTTON_VARIANTS, BUTTON_COLORS, BUTTON_SIZE } from "../../constants/orderRow.js";
+import { memo } from "react";
 
 const OrderRow = ({ order, onEditOrder, onDeleteOrder, onViewOrder }) => {
   return (
@@ -35,26 +27,13 @@ const OrderRow = ({ order, onEditOrder, onDeleteOrder, onViewOrder }) => {
       <Table.Td>{order.items.length}</Table.Td>
       <Table.Td>
         <Group gap="xs">
-          <Button
-            variant={BUTTON_VARIANTS.VIEW}
-            size={BUTTON_SIZE}
-            onClick={() => onViewOrder(order)}
-          >
+          <Button variant={BUTTON_VARIANTS.VIEW} size={BUTTON_SIZE} onClick={() => onViewOrder(order)}>
             Просмотр
           </Button>
-          <Button
-            variant={BUTTON_VARIANTS.EDIT}
-            size={BUTTON_SIZE}
-            onClick={() => onEditOrder(order)}
-          >
+          <Button variant={BUTTON_VARIANTS.EDIT} size={BUTTON_SIZE} onClick={() => onEditOrder(order)}>
             Изменить
           </Button>
-          <Button
-            variant={BUTTON_VARIANTS.DELETE}
-            color={BUTTON_COLORS.DELETE}
-            size={BUTTON_SIZE}
-            onClick={() => onDeleteOrder(order.id)}
-          >
+          <Button variant={BUTTON_VARIANTS.DELETE} color={BUTTON_COLORS.DELETE} size={BUTTON_SIZE} onClick={() => onDeleteOrder(order.id)}>
             Удалить
           </Button>
         </Group>
@@ -63,4 +42,4 @@ const OrderRow = ({ order, onEditOrder, onDeleteOrder, onViewOrder }) => {
   );
 };
 
-export default OrderRow;
+export default memo(OrderRow);

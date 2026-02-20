@@ -7,22 +7,18 @@ export const useOrders = () => {
   // Создание нового заказа
   const createOrder = useCallback(
     (orderData) => {
-      const newOrder = {
-        id: Math.max(...orders.map((o) => o.id)) + 1,
-        orderDate: new Date().toISOString(),
-        status: "pending",
-        totalAmount: orderData.items.reduce(
-          (sum, item) => sum + item.price * item.quantity,
-          0,
-        ),
-        ...orderData,
-      };
+      setOrders((prev) => {
+        const newOrder = {
+          id: Math.max(...prev.map((o) => o.id)) + 1,
+          orderDate: new Date().toISOString(),
+          status: "pending",
+          totalAmount: orderData.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+          ...orderData,
+        };
+        return [...prev, newOrder];
+      });
+    }, []);
 
-      setOrders((prev) => [...prev, newOrder]);
-      return newOrder;
-    },
-    [orders],
-  );
 
   // Обновление заказа
   const updateOrder = useCallback((orderId, updates) => {
@@ -32,10 +28,7 @@ export const useOrders = () => {
           const updatedOrder = { ...order, ...updates };
           // Пересчитываем общую сумму если изменились товары
           if (updates.items) {
-            updatedOrder.totalAmount = updates.items.reduce(
-              (sum, item) => sum + item.price * item.quantity,
-              0,
-            );
+            updatedOrder.totalAmount = updates.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
           }
           return updatedOrder;
         }
@@ -48,6 +41,14 @@ export const useOrders = () => {
   const deleteOrder = useCallback((orderId) => {
     setOrders((prev) => prev.filter((order) => order.id !== orderId));
   }, []);
+
+  const saveOrder = useCallback((order, data) => {
+    if (order) {
+      updateOrder(order.id, data);
+    } else {
+      createOrder(data);
+    }
+  }, [updateOrder, createOrder]);
 
   // Получение заказа по ID
   const getOrderById = useCallback(
@@ -82,6 +83,7 @@ export const useOrders = () => {
     createOrder,
     updateOrder,
     deleteOrder,
+    saveOrder,
     getOrderById,
     getUserOrders,
     ordersWithDetails,
