@@ -41,7 +41,7 @@ const OrderList = ({ orders, onEditOrder, onDeleteOrder, onViewOrder }) => {
               <OrderRow
                 key={row.id}
                 order={row}
-                onEditOrder={(order) => onEditOrder(order)}
+                onEditOrder={onEditOrder}
                 onDeleteOrder={onDeleteOrder}
                 onViewOrder={onViewOrder}
               />
