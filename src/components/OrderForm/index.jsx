@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, memo } from "react";
 import { products } from "../../mockData.js";
 import { formatPrice } from "../../utils/formatters.js";
 import {
@@ -76,9 +76,8 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
     setFormData((prev) => ({ ...prev, items: newItems }));
   };
 
-  const userOptions = createUserOptions();
-
-  const productOptions = createProductOptions();
+  const userOptions = useMemo(() => createUserOptions(), [])
+  const productOptions = useMemo(() => createProductOptions(), [])
 
   console.log("rerender");
 
@@ -240,4 +239,4 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
   );
 };
 
-export default OrderForm;
+export default memo(OrderForm);

@@ -16,6 +16,7 @@ import {
   createUserOptions,
   hasActiveFilters,
 } from "../../utils/components/orderFilters.js";
+import { useMemo } from "react";
 
 const OrderFilters = ({ filters, onFiltersChange }) => {
   const handleFilterChange = (key, value) => {
@@ -33,8 +34,8 @@ const OrderFilters = ({ filters, onFiltersChange }) => {
     });
   };
 
-  const userOptions = createUserOptions();
-  const showClearButton = hasActiveFilters(filters);
+  const userOptions = useMemo(() => createUserOptions(), [])
+  const showClearButton = useMemo(() => hasActiveFilters(filters), [filters])
 
   return (
     <Paper p="md" withBorder>

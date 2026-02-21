@@ -70,10 +70,10 @@ function App() {
       );
       setViewingOrder(orderWithDetailsNew);
     },
-    [setViewingOrder, ordersWithDetails],
+    [ordersWithDetails],
   );
 
-  const handleFormSubmit = (formData) => {
+  const handleFormSubmit = useCallback((formData) => {
     if (editingOrder) {
       updateOrder(editingOrder.id, formData);
     } else {
@@ -81,12 +81,12 @@ function App() {
     }
     setShowForm(false);
     setEditingOrder(null);
-  };
+  }, [createOrder, updateOrder, editingOrder])
 
-  const handleFormCancel = () => {
+  const handleFormCancel = useCallback(() => {
     setShowForm(false);
     setEditingOrder(null);
-  };
+  }, [])
 
   const handleDeleteOrder = (orderId) => {
     if (window.confirm("Вы уверены, что хотите удалить этот заказ?")) {
@@ -97,6 +97,12 @@ function App() {
   const handleCloseDetails = () => {
     setViewingOrder(null);
   };
+
+  const handleOpenEditForm = useCallback((order) => {
+    setEditingOrder(order);
+    setShowForm(true);
+    setViewingOrder(null);
+  }, [])
 
   return (
     <MantineProvider>
@@ -115,11 +121,7 @@ function App() {
 
         <OrderList
           orders={filteredOrders}
-          onEditOrder={(order) => {
-            setEditingOrder(order);
-            setShowForm(true);
-            setViewingOrder(null);
-          }}
+          onEditOrder={handleOpenEditForm}
           onDeleteOrder={handleDeleteOrder}
           onViewOrder={handleViewOrder}
         />
@@ -136,11 +138,7 @@ function App() {
           <OrderDetails
             order={viewingOrder}
             onClose={handleCloseDetails}
-            onEdit={(order) => {
-              setEditingOrder(order);
-              setShowForm(true);
-              setViewingOrder(null);
-            }}
+            onEdit={(order) => handleOpenEditForm(order)}
           />
         )}
       </Container>

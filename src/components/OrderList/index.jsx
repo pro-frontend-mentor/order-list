@@ -5,9 +5,11 @@ import {
   TABLE_TITLE,
 } from "../../constants/orderList.js";
 import OrderRow from "../OrderRow";
-import { memo } from "react";
+import { memo, useCallback } from "react";
 
 const OrderList = ({ orders, onEditOrder, onDeleteOrder, onViewOrder }) => {
+  const handleClickEdit = useCallback((order) => onEditOrder(order), [onEditOrder])
+
   if (orders.length === 0) {
     return (
       <Paper p="xl" withBorder>
@@ -41,7 +43,7 @@ const OrderList = ({ orders, onEditOrder, onDeleteOrder, onViewOrder }) => {
               <OrderRow
                 key={row.id}
                 order={row}
-                onEditOrder={(order) => onEditOrder(order)}
+                onEditOrder={handleClickEdit}
                 onDeleteOrder={onDeleteOrder}
                 onViewOrder={onViewOrder}
               />

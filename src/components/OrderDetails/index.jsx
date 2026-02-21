@@ -55,7 +55,7 @@ const OrderDetails = ({ order, onClose, onEdit }) => {
         </Grid>
 
         {/* Информация о клиенте */}
-        <div>
+        <>
           <Text fw={500} mb="sm">
             Информация о клиенте
           </Text>
@@ -70,18 +70,18 @@ const OrderDetails = ({ order, onClose, onEdit }) => {
               </Text>
             </Stack>
           </Paper>
-        </div>
+        </>
 
         {/* Адрес доставки */}
-        <div>
+        <>
           <Text fw={500} mb="sm">
             Адрес доставки
           </Text>
           <Text c="dimmed">{order.deliveryAddress}</Text>
-        </div>
+        </>
 
         {/* Товары в заказе */}
-        <div>
+        <>
           <Text fw={500} mb="sm">
             Товары ({order.items.length})
           </Text>
@@ -110,7 +110,7 @@ const OrderDetails = ({ order, onClose, onEdit }) => {
               );
             })}
           </Stack>
-        </div>
+        </>
 
         {/* Итого */}
         <Paper p="md" bg="green.0">
