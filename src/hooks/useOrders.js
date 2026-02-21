@@ -4,6 +4,11 @@ import { orders as initialOrders, products, users } from "../mockData.js";
 export const useOrders = () => {
   const [orders, setOrders] = useState(initialOrders);
 
+  //общая функцию для вычисления итоговой цены, чтобы избавиться от избыточного дублирования кода
+  const canculateTotalAmount = useCallback(data => {
+    return data.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  }, [])
+
   // Создание нового заказа
   const createOrder = useCallback(
     (orderData) => {
@@ -11,17 +16,14 @@ export const useOrders = () => {
         id: Math.max(...orders.map((o) => o.id)) + 1,
         orderDate: new Date().toISOString(),
         status: "pending",
-        totalAmount: orderData.items.reduce(
-          (sum, item) => sum + item.price * item.quantity,
-          0,
-        ),
+        totalAmount: canculateTotalAmount(orderData),
         ...orderData,
       };
 
       setOrders((prev) => [...prev, newOrder]);
       return newOrder;
     },
-    [orders],
+    [orders, canculateTotalAmount],
   );
 
   // Обновление заказа
@@ -32,17 +34,14 @@ export const useOrders = () => {
           const updatedOrder = { ...order, ...updates };
           // Пересчитываем общую сумму если изменились товары
           if (updates.items) {
-            updatedOrder.totalAmount = updates.items.reduce(
-              (sum, item) => sum + item.price * item.quantity,
-              0,
-            );
+            updatedOrder.totalAmount = canculateTotalAmount(updates)
           }
           return updatedOrder;
         }
         return order;
       }),
     );
-  }, []);
+  }, [canculateTotalAmount]);
 
   // Удаление заказа
   const deleteOrder = useCallback((orderId) => {

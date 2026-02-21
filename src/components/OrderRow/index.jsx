@@ -10,6 +10,7 @@ import {
   BUTTON_COLORS,
   BUTTON_SIZE,
 } from "../../constants/orderRow.js";
+import { memo } from "react";
 
 const OrderRow = ({ order, onEditOrder, onDeleteOrder, onViewOrder }) => {
   return (
@@ -63,4 +64,4 @@ const OrderRow = ({ order, onEditOrder, onDeleteOrder, onViewOrder }) => {
   );
 };
 
-export default OrderRow;
+export default memo(OrderRow);
