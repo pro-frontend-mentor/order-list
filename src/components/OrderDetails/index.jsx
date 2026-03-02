@@ -4,7 +4,6 @@ import {
   formatOrderStatus,
   getStatusColor,
 } from "../../utils/formatters.js";
-import { products } from "../../mockData.js";
 import {
   Modal,
   Text,
@@ -87,7 +86,7 @@ const OrderDetails = ({ order, onClose, onEdit }) => {
           </Text>
           <Stack gap="xs">
             {order.items.map((item) => {
-              const product = products.find((p) => p.id === item.productId);
+              const product = item.product;
               return (
                 <Paper key={item.productId} p="md" withBorder>
                   <Group justify="space-between">

@@ -3,6 +3,7 @@ import {
   EMPTY_STATE_MESSAGE,
   TABLE_MIN_WIDTH,
   TABLE_TITLE,
+  TABLE_COLUMNS,
 } from "../../constants/orderList.js";
 import OrderRow from "../OrderRow";
 import { memo } from "react";
@@ -27,13 +28,9 @@ const OrderList = ({ orders, onEditOrder, onDeleteOrder, onViewOrder }) => {
         <Table striped highlightOnHover>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>№ заказа</Table.Th>
-              <Table.Th>Клиент</Table.Th>
-              <Table.Th>Дата</Table.Th>
-              <Table.Th>Статус</Table.Th>
-              <Table.Th>Сумма</Table.Th>
-              <Table.Th>Товаров</Table.Th>
-              <Table.Th>Действия</Table.Th>
+              {TABLE_COLUMNS.map((column) => (
+                <Table.Th key={column.key}>{column.label}</Table.Th>
+              ))}
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -41,7 +38,7 @@ const OrderList = ({ orders, onEditOrder, onDeleteOrder, onViewOrder }) => {
               <OrderRow
                 key={row.id}
                 order={row}
-                onEditOrder={(order) => onEditOrder(order)}
+                onEditOrder={onEditOrder}
                 onDeleteOrder={onDeleteOrder}
                 onViewOrder={onViewOrder}
               />

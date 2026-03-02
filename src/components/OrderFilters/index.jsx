@@ -12,6 +12,7 @@ import {
   PLACEHOLDERS,
   STATUS_OPTIONS,
 } from "../../constants/orderFilters.js";
+import { DEFAULT_FILTERS } from "../../constants/common.js";
 import {
   createUserOptions,
   hasActiveFilters,
@@ -26,11 +27,7 @@ const OrderFilters = ({ filters, onFiltersChange }) => {
   };
 
   const clearFilters = () => {
-    onFiltersChange({
-      status: "",
-      userId: "",
-      search: "",
-    });
+    onFiltersChange(DEFAULT_FILTERS);
   };
 
   const userOptions = createUserOptions();

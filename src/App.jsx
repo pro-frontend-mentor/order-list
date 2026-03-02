@@ -12,6 +12,7 @@ import OrderList from "./components/OrderList";
 import OrderForm from "./components/OrderForm";
 import OrderDetails from "./components/OrderDetails";
 import OrderFilters from "./components/OrderFilters";
+import { DEFAULT_FILTERS } from "./constants/common.js";
 
 function App() {
   const { createOrder, updateOrder, deleteOrder, ordersWithDetails } =
@@ -20,11 +21,7 @@ function App() {
   const [showForm, setShowForm] = useState(false);
   const [editingOrder, setEditingOrder] = useState(null);
   const [viewingOrder, setViewingOrder] = useState(null);
-  const [filters, setFilters] = useState({
-    status: "",
-    userId: "",
-    search: "",
-  });
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
   // Получаем заказы с полной информацией
   const filteredOrders = useMemo(() => {
@@ -63,14 +60,17 @@ function App() {
     setShowForm(true);
   };
 
+  const handleEditOrder = useCallback((order) => {
+    setViewingOrder(null);
+    setEditingOrder(order);
+    setShowForm(true);
+  }, []);
+
   const handleViewOrder = useCallback(
     (order) => {
-      const orderWithDetailsNew = ordersWithDetails.find(
-        (o) => o.id === order.id,
-      );
-      setViewingOrder(orderWithDetailsNew);
+      setViewingOrder(order);
     },
-    [setViewingOrder, ordersWithDetails],
+    [],
   );
 
   const handleFormSubmit = (formData) => {
@@ -115,11 +115,7 @@ function App() {
 
         <OrderList
           orders={filteredOrders}
-          onEditOrder={(order) => {
-            setEditingOrder(order);
-            setShowForm(true);
-            setViewingOrder(null);
-          }}
+          onEditOrder={handleEditOrder}
           onDeleteOrder={handleDeleteOrder}
           onViewOrder={handleViewOrder}
         />
@@ -136,11 +132,7 @@ function App() {
           <OrderDetails
             order={viewingOrder}
             onClose={handleCloseDetails}
-            onEdit={(order) => {
-              setEditingOrder(order);
-              setShowForm(true);
-              setViewingOrder(null);
-            }}
+            onEdit={handleEditOrder}
           />
         )}
       </Container>

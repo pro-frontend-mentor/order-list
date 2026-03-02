@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { products } from "../../mockData.js";
 import { formatPrice } from "../../utils/formatters.js";
 import {
@@ -21,12 +21,12 @@ import {
 import {
   createUserOptions,
   createProductOptions,
-  calculateTotalAmount,
   validateForm,
   addItemToOrder,
   removeItemFromOrder,
   updateItemQuantity,
 } from "../../utils/components/orderForm.js";
+import { calculateTotalAmount } from "../../utils/orderTotals.js";
 
 const OrderForm = ({ order, onSubmit, onCancel }) => {
   const [formData, setFormData] = useState(DEFAULT_FORM_STATE);
@@ -41,6 +41,8 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
         status: order.status,
         items: [...order.items],
       });
+    } else {
+      setFormData(DEFAULT_FORM_STATE);
     }
   }, [order]);
 
@@ -76,11 +78,8 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
     setFormData((prev) => ({ ...prev, items: newItems }));
   };
 
-  const userOptions = createUserOptions();
-
-  const productOptions = createProductOptions();
-
-  console.log("rerender");
+  const userOptions = useMemo(() => createUserOptions(), []);
+  const productOptions = useMemo(() => createProductOptions(), []);
 
   return (
     <Modal
@@ -109,6 +108,7 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
           <TextInput
             label="Адрес доставки"
             placeholder="Введите адрес доставки"
+            value={formData.deliveryAddress}
             onChange={(e) =>
               setFormData((prev) => ({
                 ...prev,
