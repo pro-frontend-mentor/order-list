@@ -10,10 +10,11 @@ import {
   BUTTON_COLORS,
   BUTTON_SIZE,
 } from "../../constants/orderRow.js";
+import { memo } from "react";
 
 const OrderRow = ({ order, onEditOrder, onDeleteOrder, onViewOrder }) => {
   return (
-    <Table.Tr key={order.id}>
+    <Table.Tr>
       <Table.Td>#{order.id}</Table.Td>
       <Table.Td>
         <Stack gap={4}>
@@ -63,4 +64,4 @@ const OrderRow = ({ order, onEditOrder, onDeleteOrder, onViewOrder }) => {
   );
 };
 
-export default OrderRow;
+export default memo(OrderRow);

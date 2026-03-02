@@ -1,12 +1,5 @@
 // Константы для компонента OrderForm
-
-export const STATUS_OPTIONS = [
-  { value: 'pending', label: 'Ожидает обработки' },
-  { value: 'processing', label: 'Обрабатывается' },
-  { value: 'shipped', label: 'Отправлен' },
-  { value: 'delivered', label: 'Доставлен' },
-  { value: 'cancelled', label: 'Отменен' }
-];
+export { STATUS_OPTIONS } from './common.js';
 
 export const DEFAULT_FORM_STATE = {
   userId: '',

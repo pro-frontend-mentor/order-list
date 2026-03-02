@@ -1,4 +1,5 @@
 // Константы для компонента OrderFilters
+import { STATUS_OPTIONS as STATUS_OPTIONS_BASE } from './common.js';
 
 export const FILTER_LABELS = {
   TITLE: 'Фильтры',
@@ -14,11 +15,7 @@ export const PLACEHOLDERS = {
 
 export const STATUS_OPTIONS = [
   { value: '', label: 'Все статусы' },
-  { value: 'pending', label: 'Ожидает обработки' },
-  { value: 'processing', label: 'Обрабатывается' },
-  { value: 'shipped', label: 'Отправлен' },
-  { value: 'delivered', label: 'Доставлен' },
-  { value: 'cancelled', label: 'Отменен' }
+  ...STATUS_OPTIONS_BASE
 ];
 
 export const CLIENT_OPTIONS_HEADER = { value: '', label: 'Все клиенты' };

@@ -1,5 +1,11 @@
 import { useState, useCallback, useMemo } from "react";
 import { orders as initialOrders, products, users } from "../mockData.js";
+import { calculateTotalAmount } from "../utils/orderTotals.js";
+
+const usersById = Object.fromEntries(users.map((user) => [user.id, user]));
+const productsById = Object.fromEntries(
+  products.map((product) => [product.id, product]),
+);
 
 export const useOrders = () => {
   const [orders, setOrders] = useState(initialOrders);
@@ -7,21 +13,26 @@ export const useOrders = () => {
   // Создание нового заказа
   const createOrder = useCallback(
     (orderData) => {
-      const newOrder = {
-        id: Math.max(...orders.map((o) => o.id)) + 1,
-        orderDate: new Date().toISOString(),
-        status: "pending",
-        totalAmount: orderData.items.reduce(
-          (sum, item) => sum + item.price * item.quantity,
-          0,
-        ),
-        ...orderData,
-      };
+      let createdOrder;
 
-      setOrders((prev) => [...prev, newOrder]);
-      return newOrder;
+      setOrders((prev) => {
+        const nextId =
+          prev.length > 0 ? Math.max(...prev.map((o) => o.id)) + 1 : 1;
+
+        createdOrder = {
+          id: nextId,
+          orderDate: new Date().toISOString(),
+          status: "pending",
+          totalAmount: calculateTotalAmount(orderData.items),
+          ...orderData,
+        };
+
+        return [...prev, createdOrder];
+      });
+
+      return createdOrder;
     },
-    [orders],
+    [],
   );
 
   // Обновление заказа
@@ -32,10 +43,7 @@ export const useOrders = () => {
           const updatedOrder = { ...order, ...updates };
           // Пересчитываем общую сумму если изменились товары
           if (updates.items) {
-            updatedOrder.totalAmount = updates.items.reduce(
-              (sum, item) => sum + item.price * item.quantity,
-              0,
-            );
+            updatedOrder.totalAmount = calculateTotalAmount(updates.items);
           }
           return updatedOrder;
         }
@@ -69,10 +77,10 @@ export const useOrders = () => {
   const ordersWithDetails = useMemo(() => {
     return orders.map((order) => ({
       ...order,
-      user: users.find((u) => u.id === order.userId),
+      user: usersById[order.userId],
       items: order.items.map((item) => ({
         ...item,
-        product: products.find((p) => p.id === item.productId),
+        product: productsById[item.productId],
       })),
     }));
   }, [orders]);
