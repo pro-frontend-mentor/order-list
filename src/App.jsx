@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import {useState, useMemo, useCallback} from "react";
 import {
   MantineProvider,
   Container,
@@ -7,17 +7,19 @@ import {
   Space,
 } from "@mantine/core";
 import "@mantine/core/styles.css";
-import { useOrders } from "./hooks/useOrders.js";
+import {useOrders} from "./hooks/useOrders.js";
 import OrderList from "./components/OrderList";
 import OrderForm from "./components/OrderForm";
 import OrderDetails from "./components/OrderDetails";
 import OrderFilters from "./components/OrderFilters";
+import {filterOrders} from "./utils/filterOrders.js";
 
 function App() {
-  const { createOrder, updateOrder, deleteOrder, ordersWithDetails } =
-    useOrders();
+  const {createOrder, updateOrder, deleteOrder, ordersWithDetails} =
+      useOrders();
 
   const [showForm, setShowForm] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const [editingOrder, setEditingOrder] = useState(null);
   const [viewingOrder, setViewingOrder] = useState(null);
   const [filters, setFilters] = useState({
@@ -26,37 +28,7 @@ function App() {
     search: "",
   });
 
-  // Получаем заказы с полной информацией
-  const filteredOrders = useMemo(() => {
-    return ordersWithDetails.filter((order) => {
-      // Фильтр по статусу
-      if (filters.status && order.status !== filters.status) {
-        return false;
-      }
-
-      if (filters.userId && order.userId !== parseInt(filters.userId)) {
-        return false;
-      }
-
-      // Поиск
-      if (filters.search) {
-        const searchLower = filters.search.toLowerCase();
-        const matchesOrderId = order.id.toString().includes(searchLower);
-        const matchesUserName = order.user?.name
-          .toLowerCase()
-          .includes(searchLower);
-        const matchesUserEmail = order.user?.email
-          .toLowerCase()
-          .includes(searchLower);
-
-        if (!matchesOrderId && !matchesUserName && !matchesUserEmail) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [ordersWithDetails, filters]);
+  const filteredOrders = useMemo(() => filterOrders(ordersWithDetails, filters), [ordersWithDetails, filters])
 
   const handleCreateOrder = () => {
     setEditingOrder(null);
@@ -64,13 +36,14 @@ function App() {
   };
 
   const handleViewOrder = useCallback(
-    (order) => {
-      const orderWithDetailsNew = ordersWithDetails.find(
-        (o) => o.id === order.id,
-      );
-      setViewingOrder(orderWithDetailsNew);
-    },
-    [setViewingOrder, ordersWithDetails],
+      (order) => {
+        const orderWithDetailsNew = ordersWithDetails.find(
+            (o) => o.id === order.id,
+        );
+        setViewingOrder(orderWithDetailsNew);
+        setShowDetails(true)
+      },
+      [setViewingOrder, ordersWithDetails],
   );
 
   const handleFormSubmit = (formData) => {
@@ -99,52 +72,52 @@ function App() {
   };
 
   return (
-    <MantineProvider>
-      <Container size="xl" py="xl">
-        <Title order={1} mb="xl">
-          Управление заказами
-        </Title>
+      <MantineProvider>
+        <Container size="xl" py="xl">
+          <Title order={1} mb="xl">
+            Управление заказами
+          </Title>
 
-        <OrderFilters filters={filters} onFiltersChange={setFilters} />
+          <OrderFilters filters={filters} onFiltersChange={setFilters}/>
 
-        <Space h="xl" />
+          <Space h="xl"/>
 
-        <Button color="green" size="md" onClick={handleCreateOrder} mb="xl">
-          + Создать заказ
-        </Button>
+          <Button color="green" size="md" onClick={handleCreateOrder} mb="xl">
+            + Создать заказ
+          </Button>
 
-        <OrderList
-          orders={filteredOrders}
-          onEditOrder={(order) => {
-            setEditingOrder(order);
-            setShowForm(true);
-            setViewingOrder(null);
-          }}
-          onDeleteOrder={handleDeleteOrder}
-          onViewOrder={handleViewOrder}
-        />
-
-        {showForm && (
-          <OrderForm
-            order={editingOrder}
-            onSubmit={handleFormSubmit}
-            onCancel={handleFormCancel}
+          <OrderList
+              orders={filteredOrders}
+              onEditOrder={(order) => {
+                setEditingOrder(order);
+                setShowForm(true);
+                setViewingOrder(null);
+              }}
+              onDeleteOrder={handleDeleteOrder}
+              onViewOrder={handleViewOrder}
           />
-        )}
 
-        {viewingOrder && (
-          <OrderDetails
-            order={viewingOrder}
-            onClose={handleCloseDetails}
-            onEdit={(order) => {
-              setEditingOrder(order);
-              setShowForm(true);
-              setViewingOrder(null);
-            }}
-          />
-        )}
-      </Container>
-    </MantineProvider>
+          {showForm && (
+              <OrderForm
+                  order={editingOrder}
+                  onSubmit={handleFormSubmit}
+                  onCancel={handleFormCancel}
+              />
+          )}
+
+          {showDetails && (
+              <OrderDetails
+                  order={viewingOrder}
+                  onClose={handleCloseDetails}
+                  onEdit={(order) => {
+                    setEditingOrder(order);
+                    setShowForm(true);
+                    setViewingOrder(null);
+                  }}
+              />
+          )}
+        </Container>
+      </MantineProvider>
   );
 }
 
