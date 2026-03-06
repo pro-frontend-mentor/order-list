@@ -1,24 +1,27 @@
 export const filterOrders = (ordersWithDetails, filters) => {
+    const userId = parseInt(filters.userId)
+    const isDefinedId = !isNaN(userId)
     return ordersWithDetails.filter((order) => {
         // Фильтр по статусу
         if (filters.status && order.status !== filters.status) {
             return false;
         }
 
-        if (filters.userId && order.userId !== parseInt(filters.userId)) {
+        if (isDefinedId && order.userId !== userId) {
             return false;
         }
 
         // Поиск
         if (filters.search) {
+
             const searchLower = filters.search.toLowerCase();
             const matchesOrderId = order.id.toString().includes(searchLower);
-            const matchesUserName = order.user?.name
+            const matchesUserName = order.user?.name ? order.user?.name
                 .toLowerCase()
-                .includes(searchLower);
-            const matchesUserEmail = order.user?.email
+                .includes(searchLower) : false
+            const matchesUserEmail = order.user?.email ? order.user?.email
                 .toLowerCase()
-                .includes(searchLower);
+                .includes(searchLower) : false
 
             if (!matchesOrderId && !matchesUserName && !matchesUserEmail) {
                 return false;

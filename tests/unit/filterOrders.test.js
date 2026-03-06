@@ -114,19 +114,17 @@ describe('filterOrders', () => {
         expect(resultExistingUser.find(o => o.id === 2)).toBeUndefined()
         expect(resultExistingUser.find(o => o.id === 3)).toBeUndefined()
 
-        // Случай 4: userId не является числом filterOrders
-        // сейчас: возвращает пустой массив
-        // нужно: оставлять последнее успешное значение, а не массив
+        // Случай 4: userId не является числом filterOrders игнорируется
         const filtersNaN = {userId: 'ы'}
         const resultNaN = filterOrders(ordersWithDetails, filtersNaN)
-        expect(resultNaN).toHaveLength(0)
+        expect(resultNaN).toHaveLength(3)
     })
     it('ищет по search', () => {
-        // Случай 1: search совпадает с order.id
-        // сейчас: падает так как нет user.email. надо пропускать если name, email отсутствуют
-        // нужно: выводить результат одной записи
+        // Случай 1: search совпадает с order.id и выводит результат одной записи
         const orderIdFilters = {search: '1'}
-        expect(() => filterOrders(ordersWithDetails, orderIdFilters)).toThrow(TypeError)
+        const result = filterOrders(ordersWithDetails, orderIdFilters)
+        expect(result).toHaveLength(1)
+        expect(result[0].id).toBe(1)
 
         // Случай 2: search совпадает с user.name
         const orderNameFilters = {search: 'Алексей'}
@@ -165,10 +163,10 @@ describe('filterOrders', () => {
 
     it('обрабатывает граничные случаи по search', () => {
         // Случай 1: order.user отсутствует,
-        //сейчас: падает при фильтрации если у order нету name email
-        // нужно: фильтр не падает user.name user.email, поля игнорируются если undefined
         const filter = {status: 'pending', userId: '3', search: 'i'}
-        expect(() => filterOrders(ordersWithDetailsNoUserName, filter)).toThrow(TypeError)
+        const result = filterOrders(ordersWithDetailsNoUserName, filter)
+        expect(result).toHaveLength(0)
+
         // Случай 2: search не зависит от регистра
         const filterCaseInsensitive = {search: 'PeTroV'}
         const resultCaseInsensitive = filterOrders(ordersWithDetailsAddedEmails, filterCaseInsensitive)
