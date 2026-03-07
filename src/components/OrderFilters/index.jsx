@@ -13,9 +13,10 @@ import {
   STATUS_OPTIONS,
 } from "../../constants/orderFilters.js";
 import {
-  createUserOptions,
+  createUserOptionsForFilters,
   hasActiveFilters,
 } from "../../utils/components/orderFilters.js";
+import {users} from "../../mockData.js";
 
 const OrderFilters = ({ filters, onFiltersChange }) => {
   const handleFilterChange = (key, value) => {
@@ -33,7 +34,7 @@ const OrderFilters = ({ filters, onFiltersChange }) => {
     });
   };
 
-  const userOptions = createUserOptions();
+  const userOptions = createUserOptionsForFilters(users);
   const showClearButton = hasActiveFilters(filters);
 
   return (

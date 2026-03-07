@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { products } from "../../mockData.js";
+import {products, users} from "../../mockData.js";
 import { formatPrice } from "../../utils/formatters.js";
 import {
   Modal,
@@ -19,7 +19,7 @@ import {
   DEFAULT_QUANTITY,
 } from "../../constants/orderForm.js";
 import {
-  createUserOptions,
+  createUserOptionsForForms,
   createProductOptions,
   calculateTotalAmount,
   validateForm,
@@ -76,9 +76,9 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
     setFormData((prev) => ({ ...prev, items: newItems }));
   };
 
-  const userOptions = createUserOptions();
+  const userOptions = createUserOptionsForForms(users);
 
-  const productOptions = createProductOptions();
+  const productOptions = createProductOptions(products);
 
   console.log("rerender");
 

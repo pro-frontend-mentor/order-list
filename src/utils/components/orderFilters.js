@@ -4,7 +4,7 @@ import { CLIENT_OPTIONS_HEADER } from '../../constants/orderFilters.js';
  * Создает опции для селекта клиентов
  * @returns {Array} Массив опций для селекта
  */
-export const createUserOptions = (users) => {
+export const createUserOptionsForFilters = (users) => {
   return [
     CLIENT_OPTIONS_HEADER,
     ...users.map(user => ({ 

@@ -1,5 +1,5 @@
 import {describe, it, expect} from 'vitest'
-import {createUserOptions, hasActiveFilters} from "../../src/utils/components/orderFilters.js";
+import {createUserOptionsForFilters, hasActiveFilters} from "../../src/utils/components/orderFilters.js";
 
 describe('orderFilters', () => {
 
@@ -30,9 +30,9 @@ describe('orderFilters', () => {
     const CLIENT_OPTIONS_HEADER = {value: '', label: 'Все клиенты'};
 
 
-    it('createUserOptions возвращает массив с user и label', () => {
+    it('createUserOptionsForFilters возвращает массив с user и label', () => {
         // Случай 1: Возвращает массив с заголовком и пользователями в формате (value, label)
-        const result = createUserOptions(users)
+        const result = createUserOptionsForFilters(users)
         expect(result).toHaveLength(4)
         expect(result[0].label).toBe('Все клиенты')
         expect(result[1].value).toBe('1')
@@ -43,7 +43,7 @@ describe('orderFilters', () => {
         expect(result[3].label).toBe('Алексей Козлов')
 
         // Случай 2: При передаче пустого массива возвращает заголовок
-        const resultEmptyArray = createUserOptions([])
+        const resultEmptyArray = createUserOptionsForFilters([])
         expect(resultEmptyArray).toHaveLength(1)
         expect(resultEmptyArray[0]).toEqual(CLIENT_OPTIONS_HEADER)
     })
