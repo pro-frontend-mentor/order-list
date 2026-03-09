@@ -1,89 +1,136 @@
-import { useState, useCallback, useMemo } from "react";
-import { orders as initialOrders, products, users } from "../mockData.js";
+import {useState, useCallback, useMemo} from "react";
+import {orders as DefaultOrders, products, users} from "../mockData.js";
 
-export const useOrders = () => {
-  const [orders, setOrders] = useState(initialOrders);
+const isValidId = (orderId) => {
+    return typeof orderId === 'number' &&
+        !Number.isNaN(orderId) &&
+        Number.isFinite(orderId) &&
+        orderId >= 0;
+}
 
-  // Создание нового заказа
-  const createOrder = useCallback(
-    (orderData) => {
-      const newOrder = {
-        id: Math.max(...orders.map((o) => o.id)) + 1,
-        orderDate: new Date().toISOString(),
-        status: "pending",
-        totalAmount: orderData.items.reduce(
-          (sum, item) => sum + item.price * item.quantity,
-          0,
-        ),
-        ...orderData,
-      };
+const validateOrder = (order) => {
+    if (!order || typeof order !== 'object' || Array.isArray(order)) {
+        return false
+    }
+    if (order.id == null || order.userId == null || !Array.isArray(order.items)) {
+        return false
+    }
+    return order.items.every((item) => {
+        return item && typeof item === 'object' && item.productId != null && item.price !== null
+    })
+}
 
-      setOrders((prev) => [...prev, newOrder]);
-      return newOrder;
-    },
-    [orders],
-  );
+export const useOrders = (initialOrders = DefaultOrders) => {
 
-  // Обновление заказа
-  const updateOrder = useCallback((orderId, updates) => {
-    setOrders((prev) =>
-      prev.map((order) => {
-        if (order.id === orderId) {
-          const updatedOrder = { ...order, ...updates };
-          // Пересчитываем общую сумму если изменились товары
-          if (updates.items) {
-            updatedOrder.totalAmount = updates.items.reduce(
-              (sum, item) => sum + item.price * item.quantity,
-              0,
-            );
-          }
-          return updatedOrder;
-        }
-        return order;
-      }),
+    const safeInitialOrder = Array.isArray(initialOrders) ?
+        initialOrders.filter((order) => validateOrder(order)) :
+        DefaultOrders
+
+    const [orders, setOrders] = useState(safeInitialOrder);
+
+    // Создание нового заказа
+    const createOrder = useCallback(
+        (orderData) => {
+            if (!orderData || Array.isArray(orderData) || typeof orderData !== "object") {
+                return
+            }
+            if (Object.keys(orderData).length === 0) {
+                return
+            }
+            const newOrder = {
+                id: crypto.randomUUID().slice(0, 18),
+                orderDate: new Date().toISOString(),
+                status: "pending",
+                totalAmount: orderData.items.reduce(
+                    (sum, item) => sum + item.price * item.quantity,
+                    0,
+                ),
+                ...orderData,
+            };
+
+            setOrders((prev) => [...prev, newOrder]);
+        },
+        [],
     );
-  }, []);
 
-  // Удаление заказа
-  const deleteOrder = useCallback((orderId) => {
-    setOrders((prev) => prev.filter((order) => order.id !== orderId));
-  }, []);
+    // Обновление заказа
+    const updateOrder = useCallback((orderId, updates) => {
+        if (!isValidId(orderId)) {
+            return
+        }
+        if (!updates || typeof updates !== 'object' || Array.isArray(updates)) {
+            return
+        }
+        setOrders((prev) =>
+            prev.map((order) => {
+                if (order.id === orderId) {
+                    const updatedOrder = {...order, ...updates};
+                    // Пересчитываем общую сумму если изменились товары
+                    if (updates.items) {
+                        updatedOrder.totalAmount = updates.items.reduce(
+                            (sum, item) => sum + item.price * item.quantity,
+                            0,
+                        );
+                    }
+                    return updatedOrder;
+                }
+                return order;
+            }),
+        );
+    }, []);
 
-  // Получение заказа по ID
-  const getOrderById = useCallback(
-    (orderId) => {
-      return orders.find((order) => order.id === orderId);
-    },
-    [orders],
-  );
+    // Удаление заказа
+    const deleteOrder = useCallback((orderId) => {
+        if (!isValidId(orderId)) {
+            return
+        }
+        setOrders((prev) => prev.filter((order) => order.id !== orderId));
+    }, []);
 
-  // Получение заказов пользователя
-  const getUserOrders = useCallback(
-    (userId) => {
-      return orders.filter((order) => order.userId === userId);
-    },
-    [orders],
-  );
+    // Получение заказа по ID
+    const getOrderById = useCallback(
+        (orderId) => {
+            if (!isValidId(orderId)) {
+                return undefined
+            }
+            const order = orders.find((order) => order.id === orderId);
+            return order ? {...order} : undefined
+        },
+        [orders],
+    );
 
-  // Получение заказов с полной информацией
-  const ordersWithDetails = useMemo(() => {
-    return orders.map((order) => ({
-      ...order,
-      user: users.find((u) => u.id === order.userId),
-      items: order.items.map((item) => ({
-        ...item,
-        product: products.find((p) => p.id === item.productId),
-      })),
-    }));
-  }, [orders]);
+    // Получение заказов пользователя
+    const getUserOrders = useCallback(
+        (userId) => {
+            if (!isValidId(userId)) {
+                return undefined
+            }
+            const result = orders.filter((order) => order.userId === userId);
+            return Array.isArray(result) && result.length > 0 ? result : undefined
+        },
+        [orders],
+    );
 
-  return {
-    orders,
-    createOrder,
-    updateOrder,
-    deleteOrder,
-    getOrderById,
-    getUserOrders,
-    ordersWithDetails,
-  };
+    // Получение заказов с полной информацией
+    const ordersWithDetails = useMemo(() => {
+        return orders.map((order) => ({
+            ...order,
+            user: users.find((u) => u.id === order.userId),
+            items: order.items.map((item) => ({
+                ...item,
+                product: products.find((p) => p.id === item.productId),
+            })),
+        }));
+    }, [orders]);
+
+
+    return {
+        orders,
+        createOrder,
+        updateOrder,
+        deleteOrder,
+        getOrderById,
+        getUserOrders,
+        ordersWithDetails,
+    };
 };

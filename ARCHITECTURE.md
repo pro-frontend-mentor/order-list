@@ -22,14 +22,14 @@ constants/                 # Константы по модулям
 ├── orderList.js          # Константы OrderList
 ├── orderForm.js          # Константы OrderForm
 ├── orderDetails.js       # Константы OrderDetails
-└── orderFilters.js       # Константы OrderFilters
+└── orderFilters.test.js       # Константы OrderFilters
 
 utils/                     # Утилиты
 ├── formatters.js         # Общие утилиты форматирования
 └── components/           # Утилиты компонентов
     ├── index.js          # Экспорт утилит
     ├── orderForm.js      # Утилиты OrderForm
-    └── orderFilters.js   # Утилиты OrderFilters
+    └── orderFilters.test.js   # Утилиты OrderFilters
 
 types/                     # Типы данных
 └── index.js              # JSDoc типы
@@ -48,7 +48,7 @@ types/                     # Типы данных
 - **Папки компонентов**: PascalCase (`OrderList`, `OrderForm`)
 - **Файлы компонентов**: `index.jsx`
 - **Константы**: camelCase (`orderList.js`, `orderForm.js`)
-- **Утилиты**: camelCase (`orderForm.js`, `orderFilters.js`)
+- **Утилиты**: camelCase (`orderForm.js`, `orderFilters.test.js`)
 - **Типы**: `index.js` в папке types
 
 ### Импорты
