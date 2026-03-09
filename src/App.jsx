@@ -1,6 +1,5 @@
 import {useState, useMemo, useCallback} from "react";
 import {
-  MantineProvider,
   Container,
   Title,
   Button,
@@ -72,7 +71,7 @@ function App() {
   };
 
   return (
-      <MantineProvider>
+      <div>
         <Container size="xl" py="xl">
           <Title order={1} mb="xl">
             Управление заказами
@@ -117,7 +116,7 @@ function App() {
               />
           )}
         </Container>
-      </MantineProvider>
+      </div>
   );
 }
 

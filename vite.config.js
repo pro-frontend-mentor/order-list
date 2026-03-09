@@ -8,6 +8,11 @@ export default defineConfig({
         globals: true,
         environment: 'jsdom',
         setupFiles: ['./src/setupTests.js'],
-        include: ['tests/unit/**/*.{test,spec}.{js,jsx,ts,tsx}'],
+        include: ['tests/unit/**/*.{test,spec}.{js,jsx,ts,tsx}',
+            'tests/unit/**/*.integration.{js,jsx,ts,tsx}'],
+        css: true,
+        coverage: {
+            provider: 'v8'
+        }
     },
 })
