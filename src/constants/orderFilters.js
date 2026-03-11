@@ -12,7 +12,7 @@ export const PLACEHOLDERS = {
   SEARCH: 'Поиск по номеру заказа, клиенту...'
 };
 
-export const STATUS_OPTIONS = [
+export const FILTER_STATUS_OPTIONS = [
   { value: '', label: 'Все статусы' },
   { value: 'pending', label: 'Ожидает обработки' },
   { value: 'processing', label: 'Обрабатывается' },

@@ -1,6 +1,6 @@
 // Константы для компонента OrderForm
 
-export const STATUS_OPTIONS = [
+export const FORM_STATUS_OPTIONS = [
   { value: 'pending', label: 'Ожидает обработки' },
   { value: 'processing', label: 'Обрабатывается' },
   { value: 'shipped', label: 'Отправлен' },

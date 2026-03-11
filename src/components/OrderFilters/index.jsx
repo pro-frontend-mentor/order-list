@@ -1,85 +1,79 @@
 import {
-  Paper,
-  Title,
-  TextInput,
-  Select,
-  Button,
-  Group,
-  Grid,
+    Paper,
+    Title,
+    TextInput,
+    Select,
+    Button,
+    Group,
+    Grid,
 } from "@mantine/core";
+
 import {
-  FILTER_LABELS,
-  PLACEHOLDERS,
-  STATUS_OPTIONS,
-} from "../../constants/orderFilters.js";
-import {
-  createUserOptionsForFilters,
-  hasActiveFilters,
-} from "../../utils/components/orderFilters.js";
-import {users} from "../../mockData.js";
+    hasActiveFilters,
+} from "../../utils/components/index.js";
 
-const OrderFilters = ({ filters, onFiltersChange }) => {
-  const handleFilterChange = (key, value) => {
-    onFiltersChange({
-      ...filters,
-      [key]: value,
-    });
-  };
 
-  const clearFilters = () => {
-    onFiltersChange({
-      status: "",
-      userId: "",
-      search: "",
-    });
-  };
+const OrderFilters = ({filters, onFiltersChange, userOptions, config}) => {
+    const handleFilterChange = (key, value) => {
+        onFiltersChange({
+            ...filters,
+            [key]: value,
+        });
+    };
 
-  const userOptions = createUserOptionsForFilters(users);
-  const showClearButton = hasActiveFilters(filters);
+    const clearFilters = () => {
+        onFiltersChange({
+            status: "",
+            userId: "",
+            search: "",
+        });
+    };
 
-  return (
-    <Paper p="md" withBorder>
-      <Group justify="space-between" mb="md">
-        <Title order={3}>{FILTER_LABELS.TITLE}</Title>
-        {showClearButton && (
-          <Button variant="light" size="sm" onClick={clearFilters}>
-            {FILTER_LABELS.CLEAR}
-          </Button>
-        )}
-      </Group>
+    const showClearButton = hasActiveFilters(filters);
 
-      <Grid>
-        <Grid.Col span={{ base: 12, sm: 4 }}>
-          <TextInput
-            label={FILTER_LABELS.SEARCH}
-            value={filters.search}
-            placeholder={PLACEHOLDERS.SEARCH}
-            onChange={(e) => handleFilterChange("search", e.target.value)}
-          />
-        </Grid.Col>
+    return (
+        <Paper p="md" withBorder>
+            <Group justify="space-between" mb="md">
+                <Title order={3}>{config.labels.TITLE}</Title>
+                {showClearButton && (
+                    <Button variant="light" size="sm" onClick={clearFilters}>
+                        {config.labels.CLEAR}
+                    </Button>
+                )}
+            </Group>
 
-        <Grid.Col span={{ base: 12, sm: 4 }}>
-          <Select
-            label={FILTER_LABELS.STATUS}
-            data={STATUS_OPTIONS}
-            value={filters.status}
-            onChange={(value) => handleFilterChange("status", value || "")}
-            clearable
-          />
-        </Grid.Col>
+            <Grid>
+                <Grid.Col span={{base: 12, sm: 4}}>
+                    <TextInput
+                        label={config.labels.SEARCH}
+                        value={filters.search}
+                        placeholder={config.placeholders.SEARCH}
+                        onChange={(e) => handleFilterChange("search", e.target.value)}
+                    />
+                </Grid.Col>
 
-        <Grid.Col span={{ base: 12, sm: 4 }}>
-          <Select
-            label={FILTER_LABELS.CLIENT}
-            data={userOptions}
-            value={filters.userId}
-            onChange={(value) => handleFilterChange("userId", value || "")}
-            clearable
-          />
-        </Grid.Col>
-      </Grid>
-    </Paper>
-  );
+                <Grid.Col span={{base: 12, sm: 4}}>
+                    <Select
+                        label={config.labels.STATUS}
+                        data={config.statusOptions}
+                        value={filters.status}
+                        onChange={(value) => handleFilterChange("status", value || "")}
+                        clearable
+                    />
+                </Grid.Col>
+
+                <Grid.Col span={{base: 12, sm: 4}}>
+                    <Select
+                        label={config.labels.CLIENT}
+                        data={userOptions}
+                        value={filters.userId}
+                        onChange={(value) => handleFilterChange("userId", value || "")}
+                        clearable
+                    />
+                </Grid.Col>
+            </Grid>
+        </Paper>
+    );
 };
 
 export default OrderFilters;

@@ -33,3 +33,4 @@ global.ResizeObserver = class ResizeObserver {
         // noop
     }
 }
+Element.prototype.scrollIntoView = vi.fn()

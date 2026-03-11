@@ -1,4 +1,4 @@
-import { CLIENT_OPTIONS_HEADER } from '../../constants/orderFilters.js';
+import { CLIENT_OPTIONS_HEADER } from '../../constants/index.js';
 
 /**
  * Создает опции для селекта клиентов

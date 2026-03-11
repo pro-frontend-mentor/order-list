@@ -1,9 +1,9 @@
 import {useState, useMemo, useCallback} from "react";
 import {
-  Container,
-  Title,
-  Button,
-  Space,
+    Container,
+    Title,
+    Button,
+    Space,
 } from "@mantine/core";
 import "@mantine/core/styles.css";
 import {useOrders} from "./hooks/useOrders.js";
@@ -12,112 +12,128 @@ import OrderForm from "./components/OrderForm";
 import OrderDetails from "./components/OrderDetails";
 import OrderFilters from "./components/OrderFilters";
 import {filterOrders} from "./utils/filterOrders.js";
+import {
+    FILTER_LABELS, PLACEHOLDERS, FILTER_STATUS_OPTIONS,
+    DEFAULT_FORM_STATE,
+    DEFAULT_QUANTITY,
+} from "./constants/index.js";
+import {users} from "./mockData.js";
+import {createUserOptionsForFilters} from "./utils/components/index.js";
+
+const ORDER_FILTERS_CONFIG = {
+    labels: FILTER_LABELS,
+    placeholders: PLACEHOLDERS,
+    statusOptions: FILTER_STATUS_OPTIONS,
+};
 
 function App() {
-  const {createOrder, updateOrder, deleteOrder, ordersWithDetails} =
-      useOrders();
+    const {createOrder, updateOrder, deleteOrder, ordersWithDetails} =
+        useOrders();
 
-  const [showForm, setShowForm] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
-  const [editingOrder, setEditingOrder] = useState(null);
-  const [viewingOrder, setViewingOrder] = useState(null);
-  const [filters, setFilters] = useState({
-    status: "",
-    userId: "",
-    search: "",
-  });
+    const [showForm, setShowForm] = useState(false);
+    const [showDetails, setShowDetails] = useState(false);
+    const [editingOrder, setEditingOrder] = useState(null);
+    const [viewingOrder, setViewingOrder] = useState(null);
+    const [filters, setFilters] = useState({
+        status: "",
+        userId: "",
+        search: "",
+    });
 
-  const filteredOrders = useMemo(() => filterOrders(ordersWithDetails, filters), [ordersWithDetails, filters])
+    const filteredOrders = useMemo(() => filterOrders(ordersWithDetails, filters), [ordersWithDetails, filters])
 
-  const handleCreateOrder = () => {
-    setEditingOrder(null);
-    setShowForm(true);
-  };
+    const handleCreateOrder = () => {
+        setEditingOrder(null);
+        setShowForm(true);
+    };
 
-  const handleViewOrder = useCallback(
-      (order) => {
-        const orderWithDetailsNew = ordersWithDetails.find(
-            (o) => o.id === order.id,
-        );
-        setViewingOrder(orderWithDetailsNew);
-        setShowDetails(true)
-      },
-      [setViewingOrder, ordersWithDetails],
-  );
+    const handleViewOrder = useCallback(
+        (order) => {
+            const orderWithDetailsNew = ordersWithDetails.find(
+                (o) => o.id === order.id,
+            );
+            setViewingOrder(orderWithDetailsNew);
+            setShowDetails(true)
+        },
+        [setViewingOrder, ordersWithDetails],
+    );
 
-  const handleFormSubmit = (formData) => {
-    if (editingOrder) {
-      updateOrder(editingOrder.id, formData);
-    } else {
-      createOrder(formData);
-    }
-    setShowForm(false);
-    setEditingOrder(null);
-  };
+    const handleFormSubmit = (formData) => {
+        if (editingOrder) {
+            updateOrder(editingOrder.id, formData);
+        } else {
+            createOrder(formData);
+        }
+        setShowForm(false);
+        setEditingOrder(null);
+    };
 
-  const handleFormCancel = () => {
-    setShowForm(false);
-    setEditingOrder(null);
-  };
+    const handleFormCancel = () => {
+        setShowForm(false);
+        setEditingOrder(null);
+    };
 
-  const handleDeleteOrder = (orderId) => {
-    if (window.confirm("Вы уверены, что хотите удалить этот заказ?")) {
-      deleteOrder(orderId);
-    }
-  };
+    const handleDeleteOrder = (orderId) => {
+        if (window.confirm("Вы уверены, что хотите удалить этот заказ?")) {
+            deleteOrder(orderId);
+        }
+    };
 
-  const handleCloseDetails = () => {
-    setViewingOrder(null);
-  };
+    const handleCloseDetails = () => {
+        setViewingOrder(null);
+    };
 
-  return (
-      <div>
-        <Container size="xl" py="xl">
-          <Title order={1} mb="xl">
-            Управление заказами
-          </Title>
+    const userOptions = useMemo(() => createUserOptionsForFilters(users), [users]);
 
-          <OrderFilters filters={filters} onFiltersChange={setFilters}/>
+    return (
+        <div>
+            <Container size="xl" py="xl">
+                <Title order={1} mb="xl">
+                    Управление заказами
+                </Title>
 
-          <Space h="xl"/>
+                <OrderFilters filters={filters} onFiltersChange={setFilters} userOptions={userOptions}
+                              config={ORDER_FILTERS_CONFIG}/>
 
-          <Button color="green" size="md" onClick={handleCreateOrder} mb="xl">
-            + Создать заказ
-          </Button>
+                <Space h="xl"/>
 
-          <OrderList
-              orders={filteredOrders}
-              onEditOrder={(order) => {
-                setEditingOrder(order);
-                setShowForm(true);
-                setViewingOrder(null);
-              }}
-              onDeleteOrder={handleDeleteOrder}
-              onViewOrder={handleViewOrder}
-          />
+                <Button color="green" size="md" onClick={handleCreateOrder} mb="xl">
+                    + Создать заказ
+                </Button>
 
-          {showForm && (
-              <OrderForm
-                  order={editingOrder}
-                  onSubmit={handleFormSubmit}
-                  onCancel={handleFormCancel}
-              />
-          )}
+                <OrderList
+                    orders={filteredOrders}
+                    onEditOrder={(order) => {
+                        setEditingOrder(order);
+                        setShowForm(true);
+                        setViewingOrder(null);
+                    }}
+                    onDeleteOrder={handleDeleteOrder}
+                    onViewOrder={handleViewOrder}
+                />
 
-          {showDetails && (
-              <OrderDetails
-                  order={viewingOrder}
-                  onClose={handleCloseDetails}
-                  onEdit={(order) => {
-                    setEditingOrder(order);
-                    setShowForm(true);
-                    setViewingOrder(null);
-                  }}
-              />
-          )}
-        </Container>
-      </div>
-  );
+                {showForm && (
+                    <OrderForm
+                        order={editingOrder}
+                        onSubmit={handleFormSubmit}
+                        onCancel={handleFormCancel}
+                    />
+                )}
+
+                {showDetails && (
+                    <OrderDetails
+                        order={viewingOrder}
+                        onClose={handleCloseDetails}
+                        onEdit={(order) => {
+                            setEditingOrder(order);
+                            setShowForm(true);
+                            setViewingOrder(null);
+                        }}
+                    />
+                )}
+            </Container>
+        </div>
+    );
 }
 
 export default App;

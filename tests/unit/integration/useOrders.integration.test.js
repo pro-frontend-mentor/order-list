@@ -1,6 +1,6 @@
 import {describe, it, expect} from 'vitest'
 import {renderHook} from "@testing-library/react";
-import {useOrders} from "../../src/hooks/useOrders.js";
+import {useOrders} from "../../../src/hooks/useOrders.js";
 import {act} from "react";
 
 describe('useOrders integration тесты', () => {
