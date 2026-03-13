@@ -11,6 +11,7 @@ import {
 import {
     hasActiveFilters,
 } from "../../utils/components/index.js";
+import {memo} from "react";
 
 
 const OrderFilters = ({filters, onFiltersChange, userOptions, config}) => {
@@ -72,4 +73,4 @@ const OrderFilters = ({filters, onFiltersChange, userOptions, config}) => {
     );
 };
 
-export default OrderFilters;
+export default memo(OrderFilters);

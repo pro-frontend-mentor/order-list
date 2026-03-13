@@ -5,6 +5,7 @@ import {
   TABLE_TITLE,
 } from "../../constants/index.js";
 import OrderRow from "../OrderRow";
+import {memo} from "react";
 
 const OrderList = ({ orders=[], onEditOrder, onDeleteOrder, onViewOrder }) => {
   if (orders.length === 0) {
@@ -40,7 +41,7 @@ const OrderList = ({ orders=[], onEditOrder, onDeleteOrder, onViewOrder }) => {
               <OrderRow
                 key={row.id}
                 order={row}
-                onEditOrder={(order) => onEditOrder(order)}
+                onEditOrder={onEditOrder}
                 onDeleteOrder={onDeleteOrder}
                 onViewOrder={onViewOrder}
               />
@@ -52,4 +53,4 @@ const OrderList = ({ orders=[], onEditOrder, onDeleteOrder, onViewOrder }) => {
   );
 };
 
-export default OrderList;
+export default memo(OrderList);
