@@ -39,43 +39,82 @@ function App() {
     const {createOrder, updateOrder, deleteOrder, ordersWithDetails} =
         useOrders();
 
-    const [showForm, setShowForm] = useState(false);
-    const [showDetails, setShowDetails] = useState(false);
-    const [editingOrder, setEditingOrder] = useState(null);
-    const [viewingOrder, setViewingOrder] = useState(null);
+    //типов нету, jsdoc не буду писать на всю страницу, поэтому пишу тут
+    // type Kind = 'none'|'form'|'details'
+
+    // interface Payload {
+    //         id: number|string - обратная совместимость с uuid укороченым
+    //         userId: number
+    //         orderDate: string
+    //         status: string
+    //         totalAmount: number
+    //         deliveryAddress: string
+    //         items: Item[]
+    //         user: User
+    //     }
+    //
+    // interface Item {
+    //         productId: number
+    //         quantity: number
+    //         price: number
+    //         product: Product
+    //     }
+    //
+    // interface Product {
+    //         id: number
+    //         name: string
+    //         price: number
+    //         category: string
+    //         description: string
+    //         image: string
+    //         inStock: boolean
+    //     }
+    //
+    // interface User {
+    //         id: number
+    //         name: string
+    //         email: string
+    //         phone: string
+    //         address: string
+    //     }
+
+    const [overlay, setOverlay] = useState({kind: 'none', payload: null})
+
+    const isShowForm = overlay.kind === 'form'
+    const isShowDetails = overlay.kind === 'details'
+
     const [filters, setFilters] = useState(() => DEFAULT_FILTERS_STATE);
 
     const filteredOrders = useMemo(() => filterOrders(ordersWithDetails, filters), [ordersWithDetails, filters])
 
     const handleCreateOrder = useCallback(() => {
-        setEditingOrder(null);
-        setShowForm(true);
-    },[]);
+
+        setOverlay({kind: 'form', payload: null})
+    }, []);
 
     const handleViewOrder = useCallback(
         (order) => {
             const orderWithDetailsNew = ordersWithDetails.find(
                 (o) => o.id === order.id,
             );
-            setViewingOrder(orderWithDetailsNew);
-            setShowDetails(true)
+            setOverlay({kind: 'details', payload: orderWithDetailsNew})
         },
         [ordersWithDetails],
     );
 
     const handleFormSubmit = useCallback((formData) => {
-        if (editingOrder) {
-            updateOrder(editingOrder.id, formData);
+        if (
+            overlay.payload && isShowForm
+        ) {
+            updateOrder(overlay.payload, formData);
         } else {
             createOrder(formData);
         }
-        setShowForm(false);
-        setEditingOrder(null);
-    }, [createOrder, editingOrder, updateOrder]);
+        setOverlay({kind: 'none', payload: null})
+    }, [createOrder, isShowForm, overlay.payload, updateOrder]);
 
     const handleFormCancel = useCallback(() => {
-        setShowForm(false);
-        setEditingOrder(null);
+        setOverlay({kind: 'none', payload: null})
     }, []);
 
     const handleDeleteOrder = useCallback((orderId) => {
@@ -85,15 +124,13 @@ function App() {
     }, [deleteOrder]);
 
     const handleCloseDetails = useCallback(() => {
-        setViewingOrder(null);
-        setEditingOrder(null);
+        setOverlay({kind: 'none', payload: null})
     }, []);
 
     const handleEditOrder = useCallback((order) => {
-        setEditingOrder(order);
-        setShowForm(true);
-        setViewingOrder(null);
-    },[])
+        setOverlay({kind: 'form', payload: order})
+    }, [])
+
 
     const userOptions = useMemo(() => createUserOptionsForFilters(users), [users]);
 
@@ -120,20 +157,20 @@ function App() {
                     onViewOrder={handleViewOrder}
                 />
 
-                {showForm && (
+                {isShowForm && (
                     <OrderForm
                         products={products}
                         users={users}
-                        order={editingOrder}
+                        order={overlay.payload}
                         onSubmit={handleFormSubmit}
                         onCancel={handleFormCancel}
                         config={ORDER_FORM_CONFIG}
                     />
                 )}
 
-                {showDetails && (
+                {isShowDetails && (
                     <OrderDetails
-                        order={viewingOrder}
+                        order={overlay.payload}
                         onClose={handleCloseDetails}
                         onEdit={handleEditOrder}
                     />
