@@ -3,11 +3,10 @@ import {
   EMPTY_STATE_MESSAGE,
   TABLE_MIN_WIDTH,
   TABLE_TITLE,
-} from "../../constants/orderList.js";
+} from "../../constants/index.js";
 import OrderRow from "../OrderRow";
-import { memo } from "react";
 
-const OrderList = ({ orders, onEditOrder, onDeleteOrder, onViewOrder }) => {
+const OrderList = ({ orders=[], onEditOrder, onDeleteOrder, onViewOrder }) => {
   if (orders.length === 0) {
     return (
       <Paper p="xl" withBorder>
@@ -53,4 +52,4 @@ const OrderList = ({ orders, onEditOrder, onDeleteOrder, onViewOrder }) => {
   );
 };
 
-export default memo(OrderList);
+export default OrderList;
