@@ -47,10 +47,10 @@ function App() {
 
     const filteredOrders = useMemo(() => filterOrders(ordersWithDetails, filters), [ordersWithDetails, filters])
 
-    const handleCreateOrder = () => {
+    const handleCreateOrder = useCallback(() => {
         setEditingOrder(null);
         setShowForm(true);
-    };
+    },[]);
 
     const handleViewOrder = useCallback(
         (order) => {
@@ -60,10 +60,10 @@ function App() {
             setViewingOrder(orderWithDetailsNew);
             setShowDetails(true)
         },
-        [setViewingOrder, ordersWithDetails],
+        [ordersWithDetails],
     );
 
-    const handleFormSubmit = (formData) => {
+    const handleFormSubmit = useCallback((formData) => {
         if (editingOrder) {
             updateOrder(editingOrder.id, formData);
         } else {
@@ -71,22 +71,29 @@ function App() {
         }
         setShowForm(false);
         setEditingOrder(null);
-    };
+    }, [createOrder, editingOrder, updateOrder]);
 
-    const handleFormCancel = () => {
+    const handleFormCancel = useCallback(() => {
         setShowForm(false);
         setEditingOrder(null);
-    };
+    }, []);
 
-    const handleDeleteOrder = (orderId) => {
+    const handleDeleteOrder = useCallback((orderId) => {
         if (window.confirm("Вы уверены, что хотите удалить этот заказ?")) {
             deleteOrder(orderId);
         }
-    };
+    }, [deleteOrder]);
 
-    const handleCloseDetails = () => {
+    const handleCloseDetails = useCallback(() => {
         setViewingOrder(null);
-    };
+        setEditingOrder(null);
+    }, []);
+
+    const handleEditOrder = useCallback((order) => {
+        setEditingOrder(order);
+        setShowForm(true);
+        setViewingOrder(null);
+    },[])
 
     const userOptions = useMemo(() => createUserOptionsForFilters(users), [users]);
 
@@ -108,11 +115,7 @@ function App() {
 
                 <OrderList
                     orders={filteredOrders}
-                    onEditOrder={(order) => {
-                        setEditingOrder(order);
-                        setShowForm(true);
-                        setViewingOrder(null);
-                    }}
+                    onEditOrder={handleEditOrder}
                     onDeleteOrder={handleDeleteOrder}
                     onViewOrder={handleViewOrder}
                 />
@@ -132,11 +135,7 @@ function App() {
                     <OrderDetails
                         order={viewingOrder}
                         onClose={handleCloseDetails}
-                        onEdit={(order) => {
-                            setEditingOrder(order);
-                            setShowForm(true);
-                            setViewingOrder(null);
-                        }}
+                        onEdit={handleEditOrder}
                     />
                 )}
             </Container>
