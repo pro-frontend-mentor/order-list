@@ -2,10 +2,15 @@ import {useState, useCallback, useMemo} from "react";
 import {orders as DefaultOrders, products, users} from "../mockData.js";
 
 const isValidId = (orderId) => {
-    return typeof orderId === 'number' &&
-        !Number.isNaN(orderId) &&
-        Number.isFinite(orderId) &&
-        orderId >= 0;
+    if (typeof orderId === "number") {
+        return !Number.isNaN(orderId) &&
+            Number.isFinite(orderId) &&
+            orderId >= 0;
+    }
+    if (typeof orderId === "string") {
+        return /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/.test(orderId)
+    }
+    return false
 }
 
 const validateOrder = (order) => {

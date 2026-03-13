@@ -117,6 +117,120 @@ const orders = [
     },
 ];
 
+const ordersUUID = [
+    {
+        id: 'a3f7e2c9-18b4-52cd',
+        userId: 1,
+        orderDate: "2024-02-10T10:30:00Z",
+        status: "delivered",
+        totalAmount: 114980,
+        deliveryAddress: "г. Москва, ул. Ленина, д. 10, кв. 15",
+        items: [
+            {productId: 1, quantity: 1, price: 89990},
+            {productId: 4, quantity: 1, price: 24990},
+        ],
+    },
+    {
+        id: 'b8c4d1e6-29a5-63ef',
+        userId: 1,
+        orderDate: "2024-02-12T14:15:00Z",
+        status: "processing",
+        totalAmount: 129990,
+        deliveryAddress: "г. Москва, ул. Ленина, д. 10, кв. 15",
+        items: [{productId: 3, quantity: 1, price: 129990}],
+    },
+    {
+        id: 'c9d5e2f7-3ab6-74gh',
+        userId: 2,
+        orderDate: "2024-02-08T16:45:00Z",
+        status: "shipped",
+        totalAmount: 109980,
+        deliveryAddress: "г. Санкт-Петербург, пр. Невский, д. 25, кв. 8",
+        items: [
+            {productId: 2, quantity: 1, price: 79990},
+            {productId: 7, quantity: 1, price: 29990},
+        ],
+    },
+    {
+        id: 'd1e6f3a8-4bc7-85ij',
+        userId: 3,
+        orderDate: "2024-02-11T09:20:00Z",
+        status: "delivered",
+        totalAmount: 74980,
+        deliveryAddress: "г. Новосибирск, ул. Красный проспект, д. 5, кв. 22",
+        items: [
+            {productId: 6, quantity: 1, price: 39990},
+            {productId: 8, quantity: 1, price: 34990},
+        ],
+    },
+    {
+        id: 'e2f7a4b9-5cd8-96kl',
+        userId: 2,
+        orderDate: "2024-02-13T11:00:00Z",
+        status: "pending",
+        totalAmount: 69980,
+        deliveryAddress: "г. Санкт-Петербург, пр. Невский, д. 25, кв. 8",
+        items: [
+            {productId: 9, quantity: 1, price: 54990},
+            {productId: 10, quantity: 1, price: 14990},
+        ],
+    },
+    {
+        id: 'f3a8b5c1-6de9-07mn',
+        userId: 4,
+        orderDate: "2024-02-09T13:30:00Z",
+        status: "delivered",
+        totalAmount: 49980,
+        deliveryAddress: "г. Екатеринбург, ул. Малышева, д. 33, кв. 7",
+        items: [{productId: 4, quantity: 2, price: 24990}],
+    },
+    {
+        id: 'a4b9c2d3-7ef0-18op',
+        userId: 5,
+        orderDate: "2024-02-14T08:45:00Z",
+        status: "processing",
+        totalAmount: 169970,
+        deliveryAddress: "г. Казань, ул. Баумана, д. 18, кв. 12",
+        items: [
+            {productId: 1, quantity: 1, price: 89990},
+            {productId: 2, quantity: 1, price: 79990},
+        ],
+    },
+    {
+        id: 'b5c1d4e5-8fa1-29qr',
+        userId: 3,
+        orderDate: "2024-02-07T15:20:00Z",
+        status: "cancelled",
+        totalAmount: 69990,
+        deliveryAddress: "г. Новосибирск, ул. Красный проспект, д. 5, кв. 22",
+        items: [{productId: 5, quantity: 1, price: 69990}],
+    },
+    {
+        id: 'c6d2e5f6-9gb2-3ast',
+        userId: 4,
+        orderDate: "2024-02-12T17:10:00Z",
+        status: "shipped",
+        totalAmount: 94980,
+        deliveryAddress: "г. Екатеринбург, ул. Малышева, д. 33, кв. 7",
+        items: [
+            {productId: 6, quantity: 1, price: 39990},
+            {productId: 9, quantity: 1, price: 54990},
+        ],
+    },
+    {
+        id: 'd7e3f6a7-0hc3-4buv',
+        userId: 5,
+        orderDate: "2024-02-06T12:00:00Z",
+        status: "delivered",
+        totalAmount: 44980,
+        deliveryAddress: "г. Казань, ул. Баумана, д. 18, кв. 12",
+        items: [
+            {productId: 7, quantity: 1, price: 29990},
+            {productId: 10, quantity: 1, price: 14990},
+        ],
+    },
+];
+
 const invalidOrders = [
     {
         id: 1,
@@ -313,6 +427,7 @@ describe('useOrders unit тесты', () => {
             expect(result.current.orders).not.toBe(ordersCopy)
             expect(result.current.orders).toEqual(ordersCopy)
         })
+
         it('обновляет существующий заказ с валидными данными, не мутирует', () => {
             const newOrder = {
                 userId: 5,
@@ -341,6 +456,38 @@ describe('useOrders unit тесты', () => {
             const restUpdatedOrder = result.current.orders.slice(1)
             const initialOrder = orders.slice(1)
             expect(restUpdatedOrder).toEqual(initialOrder)
+        })
+        it('обновляет существующий заказ с id формата uuid(первые 1 блока)',()=>{
+            // a3f7e2c9-18b4-52cd
+            const newOrder = {
+                userId: 5,
+                deliveryAddress: "г. Казань, ул. Баумана, д. 18, кв. 12",
+                status: 'pending',
+                items: [
+                    {productId: 7, quantity: 1, price: 29990},
+                    {productId: 10, quantity: 1, price: 14990},
+                ]
+            }
+            // const updatedOrder = {
+            //     id: 'a3f7e2c9-18b4-52cd',
+            //     userId: 1,
+            //     orderDate: "2024-02-10T10:30:00Z",
+            //     status: "delivered",
+            //     totalAmount: 114980,
+            //     deliveryAddress: "г. Москва, ул. Ленина, д. 10, кв. 15",
+            //     items: [
+            //         {productId: 1, quantity: 1, price: 89990},
+            //         {productId: 4, quantity: 1, price: 24990},
+            //     ],
+            // }
+            const {result} = renderHook(() => useOrders(ordersUUID))
+            act(()=>{
+                result.current.updateOrder('a3f7e2c9-18b4-52cd',newOrder)
+            })
+            expect(result.current.orders[0].userId).toBe(5)
+            expect(result.current.orders[0].deliveryAddress).toBe("г. Казань, ул. Баумана, д. 18, кв. 12")
+            expect(result.current.orders[0].status).toBe('pending')
+            expect(result.current.orders[0].totalAmount).toBe(44980)
         })
         it('при отсутствии items не пересчитывает totalAmount', () => {
             const newOrder = {
@@ -753,7 +900,6 @@ describe('useOrders unit тесты', () => {
             const resultDetailsNew = result.current.ordersWithDetails
             expect(resultDetails).not.toBe(resultDetailsNew)
             expect(resultDetailsNew).toEqual(detailsSliceAfterDelete)
-
         })
     })
 })
