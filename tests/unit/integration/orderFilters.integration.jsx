@@ -4,7 +4,12 @@ import {MantineProvider} from "@mantine/core"
 import userEvent from '@testing-library/user-event'
 import OrderFilters from "../../../src/components/OrderFilters/index.jsx";
 import {useState} from "react";
-import {FILTER_LABELS, FILTER_STATUS_OPTIONS, PLACEHOLDERS} from "../../../src/constants/index.js";
+import {
+    DEFAULT_FILTERS_STATE,
+    FILTER_LABELS,
+    FILTER_STATUS_OPTIONS,
+    PLACEHOLDERS
+} from "../../../src/constants/index.js";
 import {createUserOptionsForFilters} from "../../../src/utils/components/index.js";
 import {users} from "../../../src/mockData.js";
 
@@ -20,6 +25,7 @@ describe('orderFilters интеграционные тесты', () => {
         labels: FILTER_LABELS,
         placeholders: PLACEHOLDERS,
         statusOptions: FILTER_STATUS_OPTIONS,
+        defaultState: DEFAULT_FILTERS_STATE
     }
 
     const userOptions = createUserOptionsForFilters(users);

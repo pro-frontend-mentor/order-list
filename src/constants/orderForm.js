@@ -15,4 +15,4 @@ export const DEFAULT_FORM_STATE = {
   items: []
 };
 
-export const DEFAULT_QUANTITY = 1;
+export const DEFAULT_FORM_QUANTITY = 1;

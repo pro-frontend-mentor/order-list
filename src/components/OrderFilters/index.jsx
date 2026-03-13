@@ -22,11 +22,7 @@ const OrderFilters = ({filters, onFiltersChange, userOptions, config}) => {
     };
 
     const clearFilters = () => {
-        onFiltersChange({
-            status: "",
-            userId: "",
-            search: "",
-        });
+        onFiltersChange(config.defaultState);
     };
 
     const showClearButton = hasActiveFilters(filters);

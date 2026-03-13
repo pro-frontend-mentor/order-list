@@ -13,18 +13,27 @@ import OrderDetails from "./components/OrderDetails";
 import OrderFilters from "./components/OrderFilters";
 import {filterOrders} from "./utils/filterOrders.js";
 import {
-    FILTER_LABELS, PLACEHOLDERS, FILTER_STATUS_OPTIONS,
+    FILTER_LABELS, PLACEHOLDERS,
+    FILTER_STATUS_OPTIONS,
+    FORM_STATUS_OPTIONS,
     DEFAULT_FORM_STATE,
-    DEFAULT_QUANTITY,
+    DEFAULT_FILTERS_STATE,
+    DEFAULT_FORM_QUANTITY,
 } from "./constants/index.js";
-import {users} from "./mockData.js";
+import {products, users} from "./mockData.js";
 import {createUserOptionsForFilters} from "./utils/components/index.js";
 
 const ORDER_FILTERS_CONFIG = {
     labels: FILTER_LABELS,
     placeholders: PLACEHOLDERS,
     statusOptions: FILTER_STATUS_OPTIONS,
+    defaultState: DEFAULT_FILTERS_STATE
 };
+const ORDER_FORM_CONFIG = {
+    statusOptions: FORM_STATUS_OPTIONS,
+    defaultState: DEFAULT_FORM_STATE,
+    defaultQuantity: DEFAULT_FORM_QUANTITY
+}
 
 function App() {
     const {createOrder, updateOrder, deleteOrder, ordersWithDetails} =
@@ -34,11 +43,7 @@ function App() {
     const [showDetails, setShowDetails] = useState(false);
     const [editingOrder, setEditingOrder] = useState(null);
     const [viewingOrder, setViewingOrder] = useState(null);
-    const [filters, setFilters] = useState({
-        status: "",
-        userId: "",
-        search: "",
-    });
+    const [filters, setFilters] = useState(() => DEFAULT_FILTERS_STATE);
 
     const filteredOrders = useMemo(() => filterOrders(ordersWithDetails, filters), [ordersWithDetails, filters])
 
@@ -114,9 +119,12 @@ function App() {
 
                 {showForm && (
                     <OrderForm
+                        products={products}
+                        users={users}
                         order={editingOrder}
                         onSubmit={handleFormSubmit}
                         onCancel={handleFormCancel}
+                        config={ORDER_FORM_CONFIG}
                     />
                 )}
 
