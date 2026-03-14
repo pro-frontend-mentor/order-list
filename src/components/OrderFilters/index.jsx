@@ -15,6 +15,14 @@ import {memo} from "react";
 
 
 const OrderFilters = ({filters, onFiltersChange, userOptions, config}) => {
+    if (!filters || !config || !config.defaultState) {
+        return <Paper p="md" withBorder>
+            <Group justify="center" mb="md">
+                <Title order={3}>Фильтры недоступны</Title>
+            </Group>
+        </Paper>
+
+    }
 
     const handleFilterChange = (key, value) => {
         onFiltersChange({
