@@ -18,8 +18,17 @@ import {
     validateForm,
 } from "../../utils/components/index.js";
 import {useForm} from "../../hooks/useForm.js";
+import {MODAL_SIZE} from "../../constants/index.js";
 
 const OrderForm = ({products, users, order, onSubmit, onCancel, config}) => {
+    if (!order) return <Modal
+        opened={true}
+        onClose={onCancel}
+        title={'Ошибка изменения'}
+        size={MODAL_SIZE}
+    >
+        <p>Error: ошибка при приеме order</p>
+    </Modal>
 
     const {
         formData,

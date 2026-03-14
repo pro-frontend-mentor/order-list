@@ -39,14 +39,14 @@ const OrderRow = ({ order, onEditOrder, onDeleteOrder, onViewOrder }) => {
           <Button
             variant={BUTTON_VARIANTS.VIEW}
             size={BUTTON_SIZE}
-            onClick={() => onViewOrder(order)}
+            onClick={() => onViewOrder(order.id)}
           >
             Просмотр
           </Button>
           <Button
             variant={BUTTON_VARIANTS.EDIT}
             size={BUTTON_SIZE}
-            onClick={() => onEditOrder(order)}
+            onClick={() => onEditOrder(order.id)}
           >
             Изменить
           </Button>

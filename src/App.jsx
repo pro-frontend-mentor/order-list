@@ -1,10 +1,5 @@
-import {useState, useMemo, useCallback} from "react";
-import {
-    Container,
-    Title,
-    Button,
-    Space,
-} from "@mantine/core";
+import {useCallback, useMemo, useState} from "react";
+import {Container,} from "@mantine/core";
 import "@mantine/core/styles.css";
 import {useOrders} from "./hooks/useOrders.js";
 import OrderList from "./components/OrderList";
@@ -13,15 +8,18 @@ import OrderDetails from "./components/OrderDetails";
 import OrderFilters from "./components/OrderFilters";
 import {filterOrders} from "./utils/filterOrders.js";
 import {
-    FILTER_LABELS, PLACEHOLDERS,
-    FILTER_STATUS_OPTIONS,
-    FORM_STATUS_OPTIONS,
-    DEFAULT_FORM_STATE,
     DEFAULT_FILTERS_STATE,
     DEFAULT_FORM_QUANTITY,
+    DEFAULT_FORM_STATE,
+    FILTER_LABELS,
+    FILTER_STATUS_OPTIONS,
+    FORM_STATUS_OPTIONS,
+    PLACEHOLDERS,
 } from "./constants/index.js";
 import {products, users} from "./mockData.js";
 import {createUserOptionsForFilters} from "./utils/components/index.js";
+import HeaderBlock from "./components/HeaderBlock/index.jsx";
+import ControllerBlock from "./components/ControllerBlock/index.jsx";
 
 const ORDER_FILTERS_CONFIG = {
     labels: FILTER_LABELS,
@@ -36,85 +34,36 @@ const ORDER_FORM_CONFIG = {
 }
 
 function App() {
-    const {createOrder, updateOrder, deleteOrder, ordersWithDetails} =
-        useOrders();
+    const {createOrder, updateOrder, deleteOrder, ordersWithDetails} = useOrders();
 
-    //типов нету, jsdoc не буду писать на всю страницу, поэтому пишу тут
-    // type Kind = 'none'|'form'|'details'
-
-    // interface Payload {
-    //         id: number|string - обратная совместимость с uuid укороченым
-    //         userId: number
-    //         orderDate: string
-    //         status: string
-    //         totalAmount: number
-    //         deliveryAddress: string
-    //         items: Item[]
-    //         user: User
-    //     }
-    //
-    // interface Item {
-    //         productId: number
-    //         quantity: number
-    //         price: number
-    //         product: Product
-    //     }
-    //
-    // interface Product {
-    //         id: number
-    //         name: string
-    //         price: number
-    //         category: string
-    //         description: string
-    //         image: string
-    //         inStock: boolean
-    //     }
-    //
-    // interface User {
-    //         id: number
-    //         name: string
-    //         email: string
-    //         phone: string
-    //         address: string
-    //     }
-
-    const [overlay, setOverlay] = useState({kind: 'none', payload: null})
-
-    const isShowForm = overlay.kind === 'form'
-    const isShowDetails = overlay.kind === 'details'
-
+    const [overlay, setOverlay] = useState({kind: 'none', orderId: null})
     const [filters, setFilters] = useState(() => DEFAULT_FILTERS_STATE);
 
     const filteredOrders = useMemo(() => filterOrders(ordersWithDetails, filters), [ordersWithDetails, filters])
 
-    const handleCreateOrder = useCallback(() => {
-
-        setOverlay({kind: 'form', payload: null})
-    }, []);
-
-    const handleViewOrder = useCallback(
-        (order) => {
-            const orderWithDetailsNew = ordersWithDetails.find(
-                (o) => o.id === order.id,
-            );
-            setOverlay({kind: 'details', payload: orderWithDetailsNew})
+    const getDetailedOrder = useCallback(
+        (id) => {
+            // return ordersWithDetails.find(
+            //     (o) => o.id === id,
+            // )
+            return null
         },
         [ordersWithDetails],
     );
 
     const handleFormSubmit = useCallback((formData) => {
         if (
-            overlay.payload && isShowForm
+            overlay.orderId
         ) {
-            updateOrder(overlay.payload, formData);
+            updateOrder(overlay.orderId, formData);
         } else {
             createOrder(formData);
         }
-        setOverlay({kind: 'none', payload: null})
-    }, [createOrder, isShowForm, overlay.payload, updateOrder]);
+        setOverlay({kind: 'none', orderId: null})
+    }, [createOrder, overlay.orderId, updateOrder]);
 
     const handleFormCancel = useCallback(() => {
-        setOverlay({kind: 'none', payload: null})
+        setOverlay({kind: 'none', orderId: null})
     }, []);
 
     const handleDeleteOrder = useCallback((orderId) => {
@@ -124,31 +73,38 @@ function App() {
     }, [deleteOrder]);
 
     const handleCloseDetails = useCallback(() => {
-        setOverlay({kind: 'none', payload: null})
+        setOverlay({kind: 'none', orderId: null})
     }, []);
 
-    const handleEditOrder = useCallback((order) => {
-        setOverlay({kind: 'form', payload: order})
+    const handleCreateOrder = useCallback(() => {
+        setOverlay({kind: 'form', orderId: null})
+    }, []);
+
+    const handleViewOrder = useCallback((id) => {
+        setOverlay({kind: 'details', orderId: id})
+    }, []);
+
+    const handleEditOrder = useCallback((id) => {
+        setOverlay({kind: 'form', orderId: id})
     }, [])
 
+    const isShowForm = overlay.orderId && overlay.kind === 'form'
+    const isShowDetails = overlay.orderId && overlay.kind === 'details'
+
+    const order = getDetailedOrder(overlay.orderId)
 
     const userOptions = useMemo(() => createUserOptionsForFilters(users), [users]);
 
     return (
         <div>
             <Container size="xl" py="xl">
-                <Title order={1} mb="xl">
-                    Управление заказами
-                </Title>
+                <HeaderBlock/>
 
                 <OrderFilters filters={filters} onFiltersChange={setFilters} userOptions={userOptions}
                               config={ORDER_FILTERS_CONFIG}/>
 
-                <Space h="xl"/>
 
-                <Button color="green" size="md" onClick={handleCreateOrder} mb="xl">
-                    + Создать заказ
-                </Button>
+                <ControllerBlock onClick={handleCreateOrder}/>
 
                 <OrderList
                     orders={filteredOrders}
@@ -161,7 +117,7 @@ function App() {
                     <OrderForm
                         products={products}
                         users={users}
-                        order={overlay.payload}
+                        order={order}
                         onSubmit={handleFormSubmit}
                         onCancel={handleFormCancel}
                         config={ORDER_FORM_CONFIG}
@@ -170,7 +126,8 @@ function App() {
 
                 {isShowDetails && (
                     <OrderDetails
-                        order={overlay.payload}
+                        products={products}
+                        order={order}
                         onClose={handleCloseDetails}
                         onEdit={handleEditOrder}
                     />
