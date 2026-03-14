@@ -53,7 +53,7 @@ const OrderForm = ({orderId, products, users, order, onSubmit, onCancel, config}
     if (orderId && !order ) return <Modal
         opened={true}
         onClose={onCancel}
-        title={'Ошибка изменения'}
+        title={'Ошибка изменения заказа'}
         size={MODAL_SIZE}
     >
         <p>Заказ не найден/удален</p>

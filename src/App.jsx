@@ -34,26 +34,14 @@ const ORDER_FORM_CONFIG = {
 }
 
 function App() {
-    const {createOrder, updateOrder, deleteOrder, ordersWithDetails} = useOrders();
+    const {createOrder, updateOrder, deleteOrder, ordersWithDetails, getDetailedOrderById} = useOrders();
     const [overlay, setOverlay] = useState({kind: 'none', orderId: null})
     const [filters, setFilters] = useState(() => DEFAULT_FILTERS_STATE);
 
     const filteredOrders = useMemo(() => filterOrders(ordersWithDetails, filters), [ordersWithDetails, filters])
 
-    const getDetailedOrder = useCallback(
-        (id) => {
-            // return ordersWithDetails.find(
-            //     (o) => o.id === id,
-            // )
-            return null
-        },
-        [ordersWithDetails],
-    );
-
     const handleFormSubmit = useCallback((formData) => {
-        if (
-            overlay.orderId
-        ) {
+        if (overlay.orderId) {
             updateOrder(overlay.orderId, formData);
         } else {
             createOrder(formData);
@@ -61,15 +49,15 @@ function App() {
         setOverlay({kind: 'none', orderId: null})
     }, [createOrder, overlay.orderId, updateOrder]);
 
-    const handleFormCancel = useCallback(() => {
-        setOverlay({kind: 'none', orderId: null})
-    }, []);
-
     const handleDeleteOrder = useCallback((orderId) => {
         if (window.confirm("Вы уверены, что хотите удалить этот заказ?")) {
             deleteOrder(orderId);
         }
     }, [deleteOrder]);
+
+    const handleFormCancel = useCallback(() => {
+        setOverlay({kind: 'none', orderId: null})
+    }, []);
 
     const handleCloseDetails = useCallback(() => {
         setOverlay({kind: 'none', orderId: null})
@@ -87,11 +75,13 @@ function App() {
         setOverlay({kind: 'form', orderId: id})
     }, [])
 
-    const order = getDetailedOrder(overlay.orderId)
-
+    let order = null
+    if (overlay.kind !== 'none') {
+        order = getDetailedOrderById(overlay.orderId)
+    }
 
     const isShowForm = overlay.kind === 'form'
-    const isShowDetails =  overlay.kind === 'details'
+    const isShowDetails = overlay.orderId && overlay.kind === 'details'
 
     const userOptions = useMemo(() => createUserOptionsForFilters(users), [users]);
 
@@ -113,7 +103,7 @@ function App() {
                     onViewOrder={handleViewOrder}
                 />
 
-                {isShowForm  && (
+                {isShowForm && (
                     <OrderForm
                         orderId={overlay.orderId}
                         products={products}

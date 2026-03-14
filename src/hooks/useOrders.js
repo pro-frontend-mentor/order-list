@@ -33,6 +33,18 @@ export const useOrders = (initialOrders = DefaultOrders) => {
 
     const [orders, setOrders] = useState(safeInitialOrder);
 
+    // Получение заказов с полной информацией
+    const ordersWithDetails = useMemo(() => {
+        return orders.map((order) => ({
+            ...order,
+            user: users.find((u) => u.id === order.userId),
+            items: order.items.map((item) => ({
+                ...item,
+                product: products.find((p) => p.id === item.productId),
+            })),
+        }));
+    }, [orders]);
+
     // Создание нового заказа
     const createOrder = useCallback(
         (orderData) => {
@@ -103,6 +115,14 @@ export const useOrders = (initialOrders = DefaultOrders) => {
         },
         [orders],
     );
+    const getDetailedOrderById = useCallback((orderId)=>{
+        if (!isValidId(orderId)) {
+            return undefined
+        }
+        return ordersWithDetails.find(
+            (o) => o.id === orderId,
+        )
+    },[ordersWithDetails])
 
     // Получение заказов пользователя
     const getUserOrders = useCallback(
@@ -116,17 +136,7 @@ export const useOrders = (initialOrders = DefaultOrders) => {
         [orders],
     );
 
-    // Получение заказов с полной информацией
-    const ordersWithDetails = useMemo(() => {
-        return orders.map((order) => ({
-            ...order,
-            user: users.find((u) => u.id === order.userId),
-            items: order.items.map((item) => ({
-                ...item,
-                product: products.find((p) => p.id === item.productId),
-            })),
-        }));
-    }, [orders]);
+
 
 
     return {
@@ -135,6 +145,7 @@ export const useOrders = (initialOrders = DefaultOrders) => {
         updateOrder,
         deleteOrder,
         getOrderById,
+        getDetailedOrderById,
         getUserOrders,
         ordersWithDetails,
     };
