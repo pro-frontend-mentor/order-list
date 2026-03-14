@@ -112,6 +112,7 @@ function App() {
                         onSubmit={handleFormSubmit}
                         onCancel={handleFormCancel}
                         config={ORDER_FORM_CONFIG}
+                        modalSize={MODAL_SIZE}
                     />
                 )}
 

@@ -18,9 +18,8 @@ import {
     validateForm,
 } from "../../utils/components/index.js";
 import {useForm} from "../../hooks/useForm.js";
-import {MODAL_SIZE} from "../../constants/index.js";
 
-const OrderForm = ({orderId, products, users, order, onSubmit, onCancel, config}) => {
+const OrderForm = ({orderId, products, users, order, onSubmit, onCancel, config, modalSize}) => {
 
     const {
         formData,
@@ -42,7 +41,6 @@ const OrderForm = ({orderId, products, users, order, onSubmit, onCancel, config}
             alert("Заполните все обязательные поля и добавьте хотя бы один товар");
             return;
         }
-        console.log(formData)
         onSubmit(formData);
     }, [formData, onSubmit]);
 
@@ -50,11 +48,11 @@ const OrderForm = ({orderId, products, users, order, onSubmit, onCancel, config}
             formatPrice(calculateTotalAmount(formData.items))
         , [formData.items])
 
-    if (orderId && !order ) return <Modal
+    if (orderId && !order) return <Modal
         opened={true}
         onClose={onCancel}
         title={'Ошибка изменения заказа'}
-        size={MODAL_SIZE}
+        size={modalSize}
     >
         <p>Заказ не найден/удален</p>
     </Modal>
@@ -73,7 +71,7 @@ const OrderForm = ({orderId, products, users, order, onSubmit, onCancel, config}
                         label="Клиент"
                         placeholder="Выберите клиента"
                         data={userOptions}
-                        value={formData.userId.toString()}
+                        value={formData.userId?.toString() || ''}
                         onChange={(value) => handleFormFieldChange('userId', parseInt(value) || "")}
                         required
                         withAsterisk
@@ -132,57 +130,54 @@ const OrderForm = ({orderId, products, users, order, onSubmit, onCancel, config}
                                 </Text>
                             </Paper>
                         ) : (
-                            <Stack gap="xs">
-                                {formData.items.map((item) => {
-                                    const product = products.find((p) => p.id === item.productId);
-                                    return (
-                                        <Paper key={item.productId} p="md" withBorder>
-                                            <Group justify="space-between">
-                                                <div style={{flex: 1}}>
-                                                    <Text fw={500}>{product?.name}</Text>
-                                                    <Group gap="xs" align="center">
-                                                        <Text size="sm" c="dimmed">
-                                                            {formatPrice(item.price)} ×
-                                                        </Text>
-                                                        <NumberInput
-                                                            value={item.quantity}
-                                                            onChange={(value) =>
-                                                                handleUpdateItemQuantity(
-                                                                    item.productId,
-                                                                    value || 0,
-                                                                )
-                                                            }
-                                                            min={1}
-                                                            w={80}
-                                                            size="xs"
-                                                        />
-                                                        <Text size="sm" c="dimmed">
-                                                            шт.
-                                                        </Text>
-                                                    </Group>
-                                                </div>
-                                                <Group gap="md" align="center">
-                                                    <Text fw={600} size="lg">
-                                                        {formatPrice(item.price * item.quantity)}
-                                                    </Text>
-                                                    <Button
-                                                        color="red"
-                                                        variant="light"
-                                                        size="xs"
-                                                        onClick={() => removeItem(item.productId)}
-                                                    >
-                                                        Удалить
-                                                    </Button>
-                                                </Group>
-                                            </Group>
-                                        </Paper>
-                                    );
-                                })}
-                            </Stack>
-                        )}
-
-                        {formData.items.length > 0 && (
                             <>
+                                <Stack gap="xs">
+                                    {formData.items.map((item) => {
+                                        const product = products.find((p) => p.id === item.productId);
+                                        return (
+                                            <Paper key={item.productId} p="md" withBorder>
+                                                <Group justify="space-between">
+                                                    <div style={{flex: 1}}>
+                                                        <Text fw={500}>{product?.name}</Text>
+                                                        <Group gap="xs" align="center">
+                                                            <Text size="sm" c="dimmed">
+                                                                {formatPrice(item.price)} ×
+                                                            </Text>
+                                                            <NumberInput
+                                                                value={item.quantity}
+                                                                onChange={(value) =>
+                                                                    handleUpdateItemQuantity(
+                                                                        item.productId,
+                                                                        value || 0,
+                                                                    )
+                                                                }
+                                                                min={1}
+                                                                w={80}
+                                                                size="xs"
+                                                            />
+                                                            <Text size="sm" c="dimmed">
+                                                                шт.
+                                                            </Text>
+                                                        </Group>
+                                                    </div>
+                                                    <Group gap="md" align="center">
+                                                        <Text fw={600} size="lg">
+                                                            {formatPrice(item.price * item.quantity)}
+                                                        </Text>
+                                                        <Button
+                                                            color="red"
+                                                            variant="light"
+                                                            size="xs"
+                                                            onClick={() => removeItem(item.productId)}
+                                                        >
+                                                            Удалить
+                                                        </Button>
+                                                    </Group>
+                                                </Group>
+                                            </Paper>
+                                        );
+                                    })}
+                                </Stack>
                                 <Divider my="md"/>
                                 <Paper p="md" bg="gray.0">
                                     <Group justify="space-between">
