@@ -20,15 +20,7 @@ import {
 import {useForm} from "../../hooks/useForm.js";
 import {MODAL_SIZE} from "../../constants/index.js";
 
-const OrderForm = ({products, users, order, onSubmit, onCancel, config}) => {
-    if (!order) return <Modal
-        opened={true}
-        onClose={onCancel}
-        title={'Ошибка изменения'}
-        size={MODAL_SIZE}
-    >
-        <p>Error: ошибка при приеме order</p>
-    </Modal>
+const OrderForm = ({orderId, products, users, order, onSubmit, onCancel, config}) => {
 
     const {
         formData,
@@ -57,6 +49,16 @@ const OrderForm = ({products, users, order, onSubmit, onCancel, config}) => {
     const currentPrice = useMemo(() =>
             formatPrice(calculateTotalAmount(formData.items))
         , [formData.items])
+
+    if (orderId && !order ) return <Modal
+        opened={true}
+        onClose={onCancel}
+        title={'Ошибка изменения'}
+        size={MODAL_SIZE}
+    >
+        <p>Заказ не найден/удален</p>
+    </Modal>
+
 
     return (
         <Modal

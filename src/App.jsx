@@ -35,7 +35,6 @@ const ORDER_FORM_CONFIG = {
 
 function App() {
     const {createOrder, updateOrder, deleteOrder, ordersWithDetails} = useOrders();
-
     const [overlay, setOverlay] = useState({kind: 'none', orderId: null})
     const [filters, setFilters] = useState(() => DEFAULT_FILTERS_STATE);
 
@@ -78,7 +77,7 @@ function App() {
 
     const handleCreateOrder = useCallback(() => {
         setOverlay({kind: 'form', orderId: null})
-    }, []);
+    }, [])
 
     const handleViewOrder = useCallback((id) => {
         setOverlay({kind: 'details', orderId: id})
@@ -88,10 +87,11 @@ function App() {
         setOverlay({kind: 'form', orderId: id})
     }, [])
 
-    const isShowForm = overlay.orderId && overlay.kind === 'form'
-    const isShowDetails = overlay.orderId && overlay.kind === 'details'
-
     const order = getDetailedOrder(overlay.orderId)
+
+
+    const isShowForm = overlay.kind === 'form'
+    const isShowDetails =  overlay.kind === 'details'
 
     const userOptions = useMemo(() => createUserOptionsForFilters(users), [users]);
 
@@ -113,8 +113,9 @@ function App() {
                     onViewOrder={handleViewOrder}
                 />
 
-                {isShowForm && (
+                {isShowForm  && (
                     <OrderForm
+                        orderId={overlay.orderId}
                         products={products}
                         users={users}
                         order={order}
