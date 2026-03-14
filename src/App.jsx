@@ -13,7 +13,7 @@ import {
     DEFAULT_FORM_STATE,
     FILTER_LABELS,
     FILTER_STATUS_OPTIONS,
-    FORM_STATUS_OPTIONS,
+    FORM_STATUS_OPTIONS, MODAL_SIZE,
     PLACEHOLDERS,
 } from "./constants/index.js";
 import {products, users} from "./mockData.js";
@@ -121,6 +121,7 @@ function App() {
                         order={order}
                         onClose={handleCloseDetails}
                         onEdit={handleEditOrder}
+                        size={MODAL_SIZE}
                     />
                 )}
             </Container>

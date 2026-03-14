@@ -14,24 +14,30 @@ import {
     Paper,
     Grid,
 } from "@mantine/core";
-import {MODAL_SIZE} from "../../constants/index.js";
 
-const OrderDetails = ({products, order, onClose, onEdit}) => {
+const OrderDetails = ({products, order, onClose, onEdit, size}) => {
+
+
     if (!order) return <Modal
         opened={true}
         onClose={onClose}
-        title={'Ошибка просмотра'}
-        size={MODAL_SIZE}
+        title={'Ошибка просмотра заказа'}
+        size={size}
     >
-        <p>Error: ошибка при приеме order</p>
+        <p>Заказ не найден/удален</p>
     </Modal>
+
+    const orderDate = formatDate(order.orderDate)
+    const statusColor = getStatusColor(order.status)
+    const orderStatus = formatOrderStatus(order.status)
+    const totalAmount = formatPrice(order.totalAmount)
 
     return (
         <Modal
             opened={true}
             onClose={onClose}
             title={`Заказ #${order.id}`}
-            size={MODAL_SIZE}
+            size={size}
         >
             <Stack gap="lg">
                 {/* Информация о заказе */}
@@ -41,7 +47,7 @@ const OrderDetails = ({products, order, onClose, onEdit}) => {
                             <Text size="sm" fw={500} c="dimmed">
                                 Дата заказа
                             </Text>
-                            <Text>{formatDate(order.orderDate)}</Text>
+                            <Text>{orderDate}</Text>
                         </Stack>
                     </Grid.Col>
                     <Grid.Col span={6}>
@@ -50,11 +56,11 @@ const OrderDetails = ({products, order, onClose, onEdit}) => {
                                 Статус
                             </Text>
                             <Badge
-                                color={getStatusColor(order.status)}
+                                color={statusColor}
                                 variant="filled"
                                 size="lg"
                             >
-                                {formatOrderStatus(order.status)}
+                                {orderStatus}
                             </Badge>
                         </Stack>
                     </Grid.Col>
@@ -125,7 +131,7 @@ const OrderDetails = ({products, order, onClose, onEdit}) => {
                             Итого:
                         </Text>
                         <Text fw={700} size="xl" c="green">
-                            {formatPrice(order.totalAmount)}
+                            {totalAmount}
                         </Text>
                     </Group>
                 </Paper>
