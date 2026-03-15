@@ -51,7 +51,7 @@ export const useOrders = (initialOrders = DefaultOrders) => {
             if (!orderData || Array.isArray(orderData) || typeof orderData !== "object") {
                 return
             }
-            if (Object.keys(orderData).length === 0) {
+            if (Object.keys(orderData).length === 0 || !Array.isArray(orderData?.items)) {
                 return
             }
             const newOrder = {
@@ -115,14 +115,14 @@ export const useOrders = (initialOrders = DefaultOrders) => {
         },
         [orders],
     );
-    const getDetailedOrderById = useCallback((orderId)=>{
+    const getDetailedOrderById = useCallback((orderId) => {
         if (!isValidId(orderId)) {
             return undefined
         }
         return ordersWithDetails.find(
             (o) => o.id === orderId,
         )
-    },[ordersWithDetails])
+    }, [ordersWithDetails])
 
     // Получение заказов пользователя
     const getUserOrders = useCallback(
@@ -135,9 +135,6 @@ export const useOrders = (initialOrders = DefaultOrders) => {
         },
         [orders],
     );
-
-
-
 
     return {
         orders,

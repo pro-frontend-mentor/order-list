@@ -8,13 +8,15 @@ import OrderDetails from "./components/OrderDetails";
 import OrderFilters from "./components/OrderFilters";
 import {filterOrders} from "./utils/filterOrders.js";
 import {
+    BUTTON_COLORS, BUTTON_SIZE,
+    BUTTON_VARIANTS,
     DEFAULT_FILTERS_STATE,
     DEFAULT_FORM_QUANTITY,
-    DEFAULT_FORM_STATE,
+    DEFAULT_FORM_STATE, EMPTY_STATE_MESSAGE,
     FILTER_LABELS,
     FILTER_STATUS_OPTIONS,
     FORM_STATUS_OPTIONS, MODAL_SIZE,
-    PLACEHOLDERS,
+    PLACEHOLDERS, TABLE_MIN_WIDTH, TABLE_TITLE,
 } from "./constants/index.js";
 import {products, users} from "./mockData.js";
 import {createUserOptionsForFilters} from "./utils/components/index.js";
@@ -101,6 +103,12 @@ function App() {
                     onEditOrder={handleEditOrder}
                     onDeleteOrder={handleDeleteOrder}
                     onViewOrder={handleViewOrder}
+                    emptyStateMessage={EMPTY_STATE_MESSAGE}
+                    minWidth={TABLE_MIN_WIDTH}
+                    title={TABLE_TITLE}
+                    buttonVariants={BUTTON_VARIANTS}
+                    buttonColors={BUTTON_COLORS}
+                    buttonSize={BUTTON_SIZE}
                 />
 
                 {isShowForm && (

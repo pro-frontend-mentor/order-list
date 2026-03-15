@@ -63,7 +63,7 @@ const OrderForm = ({orderId, products, users, order, onSubmit, onCancel, config,
             opened={true}
             onClose={onCancel}
             title={order ? "Редактировать заказ" : "Создать заказ"}
-            size="lg"
+            size={modalSize}
         >
             <form onSubmit={handleSubmit}>
                 <Stack gap="md">

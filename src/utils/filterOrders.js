@@ -1,4 +1,12 @@
 export const filterOrders = (ordersWithDetails, filters) => {
+
+    if (!Array.isArray(ordersWithDetails)) {
+        return []
+    }
+    if (!filters || typeof filters !== "object") {
+        return ordersWithDetails
+    }
+
     const userId = parseInt(filters.userId)
     const isDefinedId = !isNaN(userId)
     return ordersWithDetails.filter((order) => {
