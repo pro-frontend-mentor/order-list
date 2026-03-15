@@ -131,7 +131,7 @@ export const useOrders = (initialOrders = DefaultOrders) => {
                 return undefined
             }
             const result = orders.filter((order) => order.userId === userId);
-            return Array.isArray(result) && result.length > 0 ? result : undefined
+            return Array.isArray(result) && result.length > 0 ? result.map((order) => ({...order})) : undefined
         },
         [orders],
     );

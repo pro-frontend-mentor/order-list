@@ -3,6 +3,13 @@ import {describe, it, expect, vi, beforeEach} from 'vitest'
 import {MantineProvider} from "@mantine/core"
 import userEvent from '@testing-library/user-event'
 import OrderList from "../../../src/components/OrderList/index.jsx"
+import {
+    BUTTON_COLORS,
+    BUTTON_SIZE,
+    BUTTON_VARIANTS,
+    EMPTY_STATE_MESSAGE,
+    TABLE_MIN_WIDTH, TABLE_TITLE
+} from "../../../src/constants/index.js";
 
 // Обёртка для рендеринга с MantineProvider
 // Mantine компоненты требуют провайдера для корректной работы
@@ -40,6 +47,12 @@ describe('OrderList интеграционные тесты', () => {
             onEditOrder={mockOnEditOrder}
             onDeleteOrder={mockOnDeleteOrder}
             onViewOrder={mockOnViewOrder}
+            emptyStateMessage={EMPTY_STATE_MESSAGE}
+            minWidth={TABLE_MIN_WIDTH}
+            title={TABLE_TITLE}
+            buttonVariants={BUTTON_VARIANTS}
+            buttonColors={BUTTON_COLORS}
+            buttonSize={BUTTON_SIZE}
         />)
 
         expect(screen.getByText('Клиент')).toBeInTheDocument()
@@ -63,6 +76,12 @@ describe('OrderList интеграционные тесты', () => {
             onEditOrder={mockOnEditOrder}
             onDeleteOrder={mockOnDeleteOrder}
             onViewOrder={mockOnViewOrder}
+            emptyStateMessage={EMPTY_STATE_MESSAGE}
+            minWidth={TABLE_MIN_WIDTH}
+            title={TABLE_TITLE}
+            buttonVariants={BUTTON_VARIANTS}
+            buttonColors={BUTTON_COLORS}
+            buttonSize={BUTTON_SIZE}
         />)
 
         expect(screen.getByText('Заказов пока нет')).toBeInTheDocument()
@@ -87,6 +106,12 @@ describe('OrderList интеграционные тесты', () => {
             onEditOrder={mockOnEditOrder}
             onDeleteOrder={mockOnDeleteOrder}
             onViewOrder={mockOnViewOrder}
+            emptyStateMessage={EMPTY_STATE_MESSAGE}
+            minWidth={TABLE_MIN_WIDTH}
+            title={TABLE_TITLE}
+            buttonVariants={BUTTON_VARIANTS}
+            buttonColors={BUTTON_COLORS}
+            buttonSize={BUTTON_SIZE}
         />)
 
         expect(screen.getByText('#2')).toBeInTheDocument()
@@ -103,6 +128,12 @@ describe('OrderList интеграционные тесты', () => {
             onEditOrder={mockOnEditOrder}
             onDeleteOrder={mockOnDeleteOrder}
             onViewOrder={mockOnViewOrder}
+            emptyStateMessage={EMPTY_STATE_MESSAGE}
+            minWidth={TABLE_MIN_WIDTH}
+            title={TABLE_TITLE}
+            buttonVariants={BUTTON_VARIANTS}
+            buttonColors={BUTTON_COLORS}
+            buttonSize={BUTTON_SIZE}
         />)
         const editButton = screen.getByRole('button', {name: 'Изменить'})
         await user.click(editButton)
@@ -118,6 +149,12 @@ describe('OrderList интеграционные тесты', () => {
             onEditOrder={mockOnEditOrder}
             onDeleteOrder={mockOnDeleteOrder}
             onViewOrder={mockOnViewOrder}
+            emptyStateMessage={EMPTY_STATE_MESSAGE}
+            minWidth={TABLE_MIN_WIDTH}
+            title={TABLE_TITLE}
+            buttonVariants={BUTTON_VARIANTS}
+            buttonColors={BUTTON_COLORS}
+            buttonSize={BUTTON_SIZE}
         />)
         const deleteButton = screen.getByRole('button', {name: 'Удалить'})
         await user.click(deleteButton)
@@ -133,6 +170,12 @@ describe('OrderList интеграционные тесты', () => {
             onEditOrder={mockOnEditOrder}
             onDeleteOrder={mockOnDeleteOrder}
             onViewOrder={mockOnViewOrder}
+            emptyStateMessage={EMPTY_STATE_MESSAGE}
+            minWidth={TABLE_MIN_WIDTH}
+            title={TABLE_TITLE}
+            buttonVariants={BUTTON_VARIANTS}
+            buttonColors={BUTTON_COLORS}
+            buttonSize={BUTTON_SIZE}
         />)
         const viewButton = screen.getByRole('button', {name: 'Просмотр'})
         await user.click(viewButton)
@@ -146,6 +189,12 @@ describe('OrderList интеграционные тесты', () => {
             onEditOrder={mockOnEditOrder}
             onDeleteOrder={mockOnDeleteOrder}
             onViewOrder={mockOnViewOrder}
+            emptyStateMessage={EMPTY_STATE_MESSAGE}
+            minWidth={TABLE_MIN_WIDTH}
+            title={TABLE_TITLE}
+            buttonVariants={BUTTON_VARIANTS}
+            buttonColors={BUTTON_COLORS}
+            buttonSize={BUTTON_SIZE}
         />)
         const title = screen.getByRole('heading', {name: /Список заказов/})
         expect(title).toHaveTextContent('Список заказов (1)')
