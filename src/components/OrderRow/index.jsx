@@ -5,7 +5,7 @@ import {
   getStatusColor,
 } from "../../utils/formatters.js";
 import { Table, Badge, Button, Group, Stack, Text } from "@mantine/core";
-import {memo} from "react";
+import { memo } from "react";
 
 const OrderRow = ({ order, onEditOrder, onDeleteOrder, onViewOrder, buttonVariants, buttonColors, buttonSize }) => {
   return (

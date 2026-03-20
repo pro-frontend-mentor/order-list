@@ -1,17 +1,17 @@
-import {formatPrice} from '../formatters.js';
+import { formatPrice } from "../formatters.js";
 
 /**
  * Создает опции для селекта пользователей
  * @returns {Array} Массив опций для селекта
  */
 export const createUserOptionsForForms = (users) => {
-    if (!Array.isArray(users)) {
-        return []
-    }
-    return users.map(user => ({
-        value: user.id.toString(),
-        label: `${user.name} (${user.email})`
-    }));
+  if (!Array.isArray(users)) {
+    return [];
+  }
+  return users.map(user => ({
+    value: user.id.toString(),
+    label: `${user.name} (${user.email})`,
+  }));
 };
 
 /**
@@ -19,15 +19,15 @@ export const createUserOptionsForForms = (users) => {
  * @returns {Array} Массив опций для селекта
  */
 export const createProductOptions = (products) => {
-    if (!Array.isArray(products)) {
-        return []
-    }
-    return products
-        .filter(p => p.inStock === true)
-        .map(product => ({
-            value: product.id.toString(),
-            label: `${product.name} - ${formatPrice(product.price)}`
-        }));
+  if (!Array.isArray(products)) {
+    return [];
+  }
+  return products
+    .filter(p => p.inStock === true)
+    .map(product => ({
+      value: product.id.toString(),
+      label: `${product.name} - ${formatPrice(product.price)}`,
+    }));
 };
 
 /**
@@ -36,14 +36,14 @@ export const createProductOptions = (products) => {
  * @returns {number} Общая сумма
  */
 export const calculateTotalAmount = (items) => {
-    if (!Array.isArray(items)) {
-        return 0
-    }
-    return items.reduce((sum, item) => {
-        const price = Math.max(0, item.price || 0)
-        const quantity = Math.max(0, item.quantity || 0)
-        return sum + (price * quantity)
-    }, 0);
+  if (!Array.isArray(items)) {
+    return 0;
+  }
+  return items.reduce((sum, item) => {
+    const price = Math.max(0, item.price || 0);
+    const quantity = Math.max(0, item.quantity || 0);
+    return sum + (price * quantity);
+  }, 0);
 };
 
 /**
@@ -52,10 +52,10 @@ export const calculateTotalAmount = (items) => {
  * @returns {boolean} true если форма валидна
  */
 export const validateForm = (formData) => {
-    if (!formData || typeof formData !== 'object') {
-        return false
-    }
-    return !!(formData.userId && formData.deliveryAddress && formData.items?.length > 0);
+  if (!formData || typeof formData !== "object") {
+    return false;
+  }
+  return !!(formData.userId && formData.deliveryAddress && formData.items?.length > 0);
 };
 
 /**
@@ -66,34 +66,34 @@ export const validateForm = (formData) => {
  * @returns {Array} Обновленный список товаров
  */
 export const addItemToOrder = (currentItems, product, quantity) => {
-    if (!Array.isArray(currentItems)) {
-        return []
-    }
+  if (!Array.isArray(currentItems)) {
+    return [];
+  }
 
-    if (!product || !product.id || !product.price || quantity == null || quantity <= 0) {
-        return [...currentItems]
-    }
+  if (!product || !product.id || !product.price || quantity == null || quantity <= 0) {
+    return [...currentItems];
+  }
 
-    const existingItemIndex = currentItems.findIndex(item => item.productId === product.id);
+  const existingItemIndex = currentItems.findIndex(item => item.productId === product.id);
 
-    if (existingItemIndex >= 0) {
-        // Увеличиваем количество существующего товара
-        return currentItems.map((item) => {
-            if (item.productId === product.id) {
-                return {...item, quantity: item.quantity + quantity}
-            }
-            return item
-        })
-    } else {
-        // Добавляем новый товар
-        const newItem = {
-            productId: product.id,
-            quantity: quantity,
-            price: product.price
-        };
+  if (existingItemIndex >= 0) {
+    // Увеличиваем количество существующего товара
+    return currentItems.map((item) => {
+      if (item.productId === product.id) {
+        return { ...item, quantity: item.quantity + quantity };
+      }
+      return item;
+    });
+  } else {
+    // Добавляем новый товар
+    const newItem = {
+      productId: product.id,
+      quantity: quantity,
+      price: product.price,
+    };
 
-        return [...currentItems, newItem];
-    }
+    return [...currentItems, newItem];
+  }
 };
 
 /**
@@ -103,10 +103,10 @@ export const addItemToOrder = (currentItems, product, quantity) => {
  * @returns {Array} Обновленный список товаров
  */
 export const removeItemFromOrder = (currentItems, productId) => {
-    if (!Array.isArray(currentItems)) {
-        return []
-    }
-    return currentItems.filter(item => item.productId !== productId);
+  if (!Array.isArray(currentItems)) {
+    return [];
+  }
+  return currentItems.filter(item => item.productId !== productId);
 };
 
 /**
@@ -117,16 +117,16 @@ export const removeItemFromOrder = (currentItems, productId) => {
  * @returns {Array} Обновленный список товаров
  */
 export const updateItemQuantity = (currentItems, productId, newQuantity) => {
-    if (!Array.isArray(currentItems)) {
-        return []
-    }
-    if (newQuantity <= 0) {
-        return removeItemFromOrder(currentItems, productId);
-    }
+  if (!Array.isArray(currentItems)) {
+    return [];
+  }
+  if (newQuantity <= 0) {
+    return removeItemFromOrder(currentItems, productId);
+  }
 
-    return currentItems.map(item =>
-        item.productId === productId
-            ? {...item, quantity: newQuantity}
-            : item
-    );
+  return currentItems.map(item =>
+    item.productId === productId
+      ? { ...item, quantity: newQuantity }
+      : item,
+  );
 };
