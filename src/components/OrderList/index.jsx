@@ -1,18 +1,24 @@
 import { Paper, Title, Text, Table } from "@mantine/core";
-import {
-  EMPTY_STATE_MESSAGE,
-  TABLE_MIN_WIDTH,
-  TABLE_TITLE,
-} from "../../constants/orderList.js";
 import OrderRow from "../OrderRow";
 import { memo } from "react";
 
-const OrderList = ({ orders, onEditOrder, onDeleteOrder, onViewOrder }) => {
+const OrderList = ({
+  orders = [],
+  onEditOrder,
+  onDeleteOrder,
+  onViewOrder,
+  emptyStateMessage,
+  minWidth,
+  title,
+  buttonVariants,
+  buttonColors,
+  buttonSize,
+}) => {
   if (orders.length === 0) {
     return (
       <Paper p="xl" withBorder>
         <Text ta="center" c="dimmed" size="lg">
-          {EMPTY_STATE_MESSAGE}
+          {emptyStateMessage}
         </Text>
       </Paper>
     );
@@ -21,9 +27,9 @@ const OrderList = ({ orders, onEditOrder, onDeleteOrder, onViewOrder }) => {
   return (
     <Paper p="md" withBorder>
       <Title order={3} mb="md">
-        {TABLE_TITLE} ({orders.length})
+        {title} ({orders.length})
       </Title>
-      <Table.ScrollContainer minWidth={TABLE_MIN_WIDTH}>
+      <Table.ScrollContainer minWidth={minWidth}>
         <Table striped highlightOnHover>
           <Table.Thead>
             <Table.Tr>
@@ -41,9 +47,12 @@ const OrderList = ({ orders, onEditOrder, onDeleteOrder, onViewOrder }) => {
               <OrderRow
                 key={row.id}
                 order={row}
-                onEditOrder={(order) => onEditOrder(order)}
+                onEditOrder={onEditOrder}
                 onDeleteOrder={onDeleteOrder}
                 onViewOrder={onViewOrder}
+                buttonVariants={buttonVariants}
+                buttonColors={buttonColors}
+                buttonSize={buttonSize}
               />
             ))}
           </Table.Tbody>

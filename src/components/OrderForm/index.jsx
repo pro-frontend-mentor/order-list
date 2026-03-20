@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { products } from "../../mockData.js";
+import { useCallback, useMemo } from "react";
 import { formatPrice } from "../../utils/formatters.js";
 import {
   Modal,
@@ -13,81 +12,57 @@ import {
   NumberInput,
   Divider,
 } from "@mantine/core";
+
 import {
-  STATUS_OPTIONS,
-  DEFAULT_FORM_STATE,
-  DEFAULT_QUANTITY,
-} from "../../constants/orderForm.js";
-import {
-  createUserOptions,
-  createProductOptions,
   calculateTotalAmount,
   validateForm,
-  addItemToOrder,
-  removeItemFromOrder,
-  updateItemQuantity,
-} from "../../utils/components/orderForm.js";
+} from "../../utils/components/index.js";
+import { useForm } from "../../hooks/useForm.js";
 
-const OrderForm = ({ order, onSubmit, onCancel }) => {
-  const [formData, setFormData] = useState(DEFAULT_FORM_STATE);
-  const [selectedProduct, setSelectedProduct] = useState("");
-  const [quantity, setQuantity] = useState(DEFAULT_QUANTITY);
+const OrderForm = ({ orderId, products, users, order, onSubmit, onCancel, config, modalSize }) => {
+  const {
+    formData,
+    selectedProduct,
+    setSelectedProduct,
+    quantity,
+    setQuantity,
+    addItem,
+    removeItem,
+    handleUpdateItemQuantity,
+    handleFormFieldChange,
+    userOptions,
+    productOptions,
+  } = useForm({ products, users, order, defaultState: config.defaultState, defaultQuantity: config.defaultQuantity });
 
-  useEffect(() => {
-    if (order) {
-      setFormData({
-        userId: order.userId,
-        deliveryAddress: order.deliveryAddress,
-        status: order.status,
-        items: [...order.items],
-      });
-    }
-  }, [order]);
-
-  const handleSubmit = (e) => {
+  const handleSubmit = useCallback((e) => {
     e.preventDefault();
     if (!validateForm(formData)) {
       alert("Заполните все обязательные поля и добавьте хотя бы один товар");
       return;
     }
     onSubmit(formData);
-  };
+  }, [formData, onSubmit]);
 
-  const addItem = () => {
-    if (!selectedProduct) return;
+  const currentPrice = useMemo(() =>
+    formatPrice(calculateTotalAmount(formData.items))
+  , [formData.items]);
 
-    const product = products.find((p) => p.id === parseInt(selectedProduct));
-    if (!product) return;
+  if (orderId && !order) return <Modal
+    opened={true}
+    onClose={onCancel}
+    title={"Ошибка изменения заказа"}
+    size={modalSize}
+  >
+    <p>Заказ не найден/удален</p>
+  </Modal>;
 
-    const newItems = addItemToOrder(formData.items, product, quantity);
-    setFormData((prev) => ({ ...prev, items: newItems }));
-
-    setSelectedProduct("");
-    setQuantity(DEFAULT_QUANTITY);
-  };
-
-  const removeItem = (productId) => {
-    const newItems = removeItemFromOrder(formData.items, productId);
-    setFormData((prev) => ({ ...prev, items: newItems }));
-  };
-
-  const handleUpdateItemQuantity = (productId, newQuantity) => {
-    const newItems = updateItemQuantity(formData.items, productId, newQuantity);
-    setFormData((prev) => ({ ...prev, items: newItems }));
-  };
-
-  const userOptions = createUserOptions();
-
-  const productOptions = createProductOptions();
-
-  console.log("rerender");
 
   return (
     <Modal
       opened={true}
       onClose={onCancel}
       title={order ? "Редактировать заказ" : "Создать заказ"}
-      size="lg"
+      size={modalSize}
     >
       <form onSubmit={handleSubmit}>
         <Stack gap="md">
@@ -95,13 +70,8 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
             label="Клиент"
             placeholder="Выберите клиента"
             data={userOptions}
-            value={formData.userId.toString()}
-            onChange={(value) =>
-              setFormData((prev) => ({
-                ...prev,
-                userId: parseInt(value) || "",
-              }))
-            }
+            value={formData.userId?.toString() || ""}
+            onChange={(value) => handleFormFieldChange("userId", parseInt(value) || "")}
             required
             withAsterisk
           />
@@ -109,11 +79,9 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
           <TextInput
             label="Адрес доставки"
             placeholder="Введите адрес доставки"
+            value={formData.deliveryAddress}
             onChange={(e) =>
-              setFormData((prev) => ({
-                ...prev,
-                deliveryAddress: e.target.value,
-              }))
+              handleFormFieldChange("deliveryAddress", e.target.value)
             }
             required
             withAsterisk
@@ -121,16 +89,16 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
 
           <Select
             label="Статус"
-            data={STATUS_OPTIONS}
+            data={config.statusOptions}
             value={formData.status}
             onChange={(value) =>
-              setFormData((prev) => ({ ...prev, status: value }))
+              handleFormFieldChange("status", value)
             }
           />
 
           <div>
             <Text fw={500} size="sm" mb="xs">
-              Товары *
+                            Товары *
             </Text>
 
             <Group mb="md">
@@ -147,78 +115,76 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
                 onChange={(value) => setQuantity(value || 1)}
                 min={1}
                 w={80}
+                disabled={!selectedProduct}
               />
               <Button onClick={addItem} disabled={!selectedProduct}>
-                Добавить
+                                Добавить
               </Button>
             </Group>
 
             {formData.items.length === 0 ? (
               <Paper p="md" withBorder>
                 <Text ta="center" c="dimmed">
-                  Товары не добавлены
+                                    Товары не добавлены
                 </Text>
               </Paper>
             ) : (
-              <Stack gap="xs">
-                {formData.items.map((item) => {
-                  const product = products.find((p) => p.id === item.productId);
-                  return (
-                    <Paper key={item.productId} p="md" withBorder>
-                      <Group justify="space-between">
-                        <div style={{ flex: 1 }}>
-                          <Text fw={500}>{product?.name}</Text>
-                          <Group gap="xs" align="center">
-                            <Text size="sm" c="dimmed">
-                              {formatPrice(item.price)} ×
-                            </Text>
-                            <NumberInput
-                              value={item.quantity}
-                              onChange={(value) =>
-                                handleUpdateItemQuantity(
-                                  item.productId,
-                                  value || 0,
-                                )
-                              }
-                              min={1}
-                              w={80}
-                              size="xs"
-                            />
-                            <Text size="sm" c="dimmed">
-                              шт.
-                            </Text>
-                          </Group>
-                        </div>
-                        <Group gap="md" align="center">
-                          <Text fw={600} size="lg">
-                            {formatPrice(item.price * item.quantity)}
-                          </Text>
-                          <Button
-                            color="red"
-                            variant="light"
-                            size="xs"
-                            onClick={() => removeItem(item.productId)}
-                          >
-                            Удалить
-                          </Button>
-                        </Group>
-                      </Group>
-                    </Paper>
-                  );
-                })}
-              </Stack>
-            )}
-
-            {formData.items.length > 0 && (
               <>
-                <Divider my="md" />
+                <Stack gap="xs">
+                  {formData.items.map((item) => {
+                    const product = products.find((p) => p.id === item.productId);
+                    return (
+                      <Paper key={item.productId} p="md" withBorder>
+                        <Group justify="space-between">
+                          <div style={{ flex: 1 }}>
+                            <Text fw={500}>{product?.name}</Text>
+                            <Group gap="xs" align="center">
+                              <Text size="sm" c="dimmed">
+                                {formatPrice(item.price)} ×
+                              </Text>
+                              <NumberInput
+                                value={item.quantity}
+                                onChange={(value) =>
+                                  handleUpdateItemQuantity(
+                                    item.productId,
+                                    value || 0,
+                                  )
+                                }
+                                min={1}
+                                w={80}
+                                size="xs"
+                              />
+                              <Text size="sm" c="dimmed">
+                                                                шт.
+                              </Text>
+                            </Group>
+                          </div>
+                          <Group gap="md" align="center">
+                            <Text fw={600} size="lg">
+                              {formatPrice(item.price * item.quantity)}
+                            </Text>
+                            <Button
+                              color="red"
+                              variant="light"
+                              size="xs"
+                              onClick={() => removeItem(item.productId)}
+                            >
+                                                            Удалить
+                            </Button>
+                          </Group>
+                        </Group>
+                      </Paper>
+                    );
+                  })}
+                </Stack>
+                <Divider my="md"/>
                 <Paper p="md" bg="gray.0">
                   <Group justify="space-between">
                     <Text fw={600} size="lg">
-                      Общая сумма:
+                                            Общая сумма:
                     </Text>
                     <Text fw={700} size="xl" c="green">
-                      {formatPrice(calculateTotalAmount(formData.items))}
+                      {currentPrice || 0}
                     </Text>
                   </Group>
                 </Paper>
@@ -228,7 +194,7 @@ const OrderForm = ({ order, onSubmit, onCancel }) => {
 
           <Group justify="flex-end" mt="xl">
             <Button variant="light" onClick={onCancel}>
-              Отмена
+                            Отмена
             </Button>
             <Button type="submit" color="green">
               {order ? "Сохранить" : "Создать заказ"}

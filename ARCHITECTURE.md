@@ -17,22 +17,22 @@ ComponentName/
 
 ```
 constants/                 # Константы по модулям
-├── index.js              # Экспорт всех констант
+├── index.jsx              # Экспорт всех констант
 ├── common.js             # Общие константы
 ├── orderList.js          # Константы OrderList
 ├── orderForm.js          # Константы OrderForm
 ├── orderDetails.js       # Константы OrderDetails
-└── orderFilters.js       # Константы OrderFilters
+└── orderFilters.test.js       # Константы OrderFilters
 
 utils/                     # Утилиты
 ├── formatters.js         # Общие утилиты форматирования
 └── components/           # Утилиты компонентов
-    ├── index.js          # Экспорт утилит
+    ├── index.jsx          # Экспорт утилит
     ├── orderForm.js      # Утилиты OrderForm
-    └── orderFilters.js   # Утилиты OrderFilters
+    └── orderFilters.test.js   # Утилиты OrderFilters
 
 types/                     # Типы данных
-└── index.js              # JSDoc типы
+└── index.jsx              # JSDoc типы
 ```
 
 ### Преимущества такой структуры
@@ -48,7 +48,7 @@ types/                     # Типы данных
 - **Папки компонентов**: PascalCase (`OrderList`, `OrderForm`)
 - **Файлы компонентов**: `index.jsx`
 - **Константы**: camelCase (`orderList.js`, `orderForm.js`)
-- **Утилиты**: camelCase (`orderForm.js`, `orderFilters.js`)
+- **Утилиты**: camelCase (`orderForm.js`, `orderFilters.test.js`)
 - **Типы**: `index.js` в папке types
 
 ### Импорты
@@ -75,7 +75,7 @@ import { formatPrice, formatDate } from './utils/formatters';
 - **constants/moduleName.js** - константы, конфигурация, статические данные
 - **utils/components/moduleName.js** - чистые функции, бизнес-логика компонентов
 - **utils/formatters.js** - общие утилиты форматирования
-- **types/index.js** - типы данных (JSDoc комментарии)
+- **types/index.jsx** - типы данных (JSDoc комментарии)
 
 ### Пример файлов
 
@@ -119,7 +119,7 @@ export const validateForm = (formData) => {
 };
 ```
 
-#### types/index.js
+#### types/index.jsx
 ```javascript
 /**
  * @typedef {Object} Order

@@ -4,7 +4,6 @@ import {
   formatOrderStatus,
   getStatusColor,
 } from "../../utils/formatters.js";
-import { products } from "../../mockData.js";
 import {
   Modal,
   Text,
@@ -15,17 +14,28 @@ import {
   Paper,
   Grid,
 } from "@mantine/core";
-import { MODAL_SIZE } from "../../constants/orderDetails.js";
 
-const OrderDetails = ({ order, onClose, onEdit }) => {
-  if (!order) return null;
+const OrderDetails = ({ products, order, onClose, onEdit, size }) => {
+  if (!order) return <Modal
+    opened={true}
+    onClose={onClose}
+    title={"Ошибка просмотра заказа"}
+    size={size}
+  >
+    <p>Заказ не найден/удален</p>
+  </Modal>;
+
+  const orderDate = formatDate(order.orderDate);
+  const statusColor = getStatusColor(order.status);
+  const orderStatus = formatOrderStatus(order.status);
+  const totalAmount = formatPrice(order.totalAmount);
 
   return (
     <Modal
       opened={true}
       onClose={onClose}
       title={`Заказ #${order.id}`}
-      size={MODAL_SIZE}
+      size={size}
     >
       <Stack gap="lg">
         {/* Информация о заказе */}
@@ -33,22 +43,22 @@ const OrderDetails = ({ order, onClose, onEdit }) => {
           <Grid.Col span={6}>
             <Stack gap="xs">
               <Text size="sm" fw={500} c="dimmed">
-                Дата заказа
+                                Дата заказа
               </Text>
-              <Text>{formatDate(order.orderDate)}</Text>
+              <Text>{orderDate}</Text>
             </Stack>
           </Grid.Col>
           <Grid.Col span={6}>
             <Stack gap="xs">
               <Text size="sm" fw={500} c="dimmed">
-                Статус
+                                Статус
               </Text>
               <Badge
-                color={getStatusColor(order.status)}
+                color={statusColor}
                 variant="filled"
                 size="lg"
               >
-                {formatOrderStatus(order.status)}
+                {orderStatus}
               </Badge>
             </Stack>
           </Grid.Col>
@@ -57,7 +67,7 @@ const OrderDetails = ({ order, onClose, onEdit }) => {
         {/* Информация о клиенте */}
         <div>
           <Text fw={500} mb="sm">
-            Информация о клиенте
+                        Информация о клиенте
           </Text>
           <Paper p="md" bg="gray.0">
             <Stack gap="xs">
@@ -75,7 +85,7 @@ const OrderDetails = ({ order, onClose, onEdit }) => {
         {/* Адрес доставки */}
         <div>
           <Text fw={500} mb="sm">
-            Адрес доставки
+                        Адрес доставки
           </Text>
           <Text c="dimmed">{order.deliveryAddress}</Text>
         </div>
@@ -83,7 +93,7 @@ const OrderDetails = ({ order, onClose, onEdit }) => {
         {/* Товары в заказе */}
         <div>
           <Text fw={500} mb="sm">
-            Товары ({order.items.length})
+                        Товары ({order.items.length})
           </Text>
           <Stack gap="xs">
             {order.items.map((item) => {
@@ -116,19 +126,19 @@ const OrderDetails = ({ order, onClose, onEdit }) => {
         <Paper p="md" bg="green.0">
           <Group justify="space-between">
             <Text fw={600} size="lg">
-              Итого:
+                            Итого:
             </Text>
             <Text fw={700} size="xl" c="green">
-              {formatPrice(order.totalAmount)}
+              {totalAmount}
             </Text>
           </Group>
         </Paper>
 
         <Group justify="flex-end" mt="xl">
           <Button variant="light" onClick={onClose}>
-            Закрыть
+                        Закрыть
           </Button>
-          <Button onClick={() => onEdit(order)}>Редактировать</Button>
+          <Button onClick={() => onEdit(order.id)}>Редактировать</Button>
         </Group>
       </Stack>
     </Modal>

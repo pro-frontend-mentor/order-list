@@ -1,13 +1,13 @@
 // Константы для компонента OrderRow
 
 export const BUTTON_VARIANTS = {
-  VIEW: 'light',
-  EDIT: 'filled',
-  DELETE: 'filled'
+  VIEW: "light",
+  EDIT: "filled",
+  DELETE: "filled",
 };
 
 export const BUTTON_COLORS = {
-  DELETE: 'red'
+  DELETE: "red",
 };
 
-export const BUTTON_SIZE = 'xs';
+export const BUTTON_SIZE = "xs";

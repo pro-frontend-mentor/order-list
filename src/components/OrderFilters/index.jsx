@@ -7,17 +7,22 @@ import {
   Group,
   Grid,
 } from "@mantine/core";
-import {
-  FILTER_LABELS,
-  PLACEHOLDERS,
-  STATUS_OPTIONS,
-} from "../../constants/orderFilters.js";
-import {
-  createUserOptions,
-  hasActiveFilters,
-} from "../../utils/components/orderFilters.js";
 
-const OrderFilters = ({ filters, onFiltersChange }) => {
+import {
+  hasActiveFilters,
+} from "../../utils/components/index.js";
+import { memo } from "react";
+
+
+const OrderFilters = ({ filters, onFiltersChange, userOptions, config }) => {
+  if (!filters || !config || !config.defaultState) {
+    return <Paper p="md" withBorder>
+      <Group justify="center" mb="md">
+        <Title order={3}>Фильтры недоступны</Title>
+      </Group>
+    </Paper>;
+  }
+
   const handleFilterChange = (key, value) => {
     onFiltersChange({
       ...filters,
@@ -26,23 +31,18 @@ const OrderFilters = ({ filters, onFiltersChange }) => {
   };
 
   const clearFilters = () => {
-    onFiltersChange({
-      status: "",
-      userId: "",
-      search: "",
-    });
+    onFiltersChange(config.defaultState);
   };
 
-  const userOptions = createUserOptions();
   const showClearButton = hasActiveFilters(filters);
 
   return (
     <Paper p="md" withBorder>
       <Group justify="space-between" mb="md">
-        <Title order={3}>{FILTER_LABELS.TITLE}</Title>
+        <Title order={3}>{config.labels.TITLE}</Title>
         {showClearButton && (
           <Button variant="light" size="sm" onClick={clearFilters}>
-            {FILTER_LABELS.CLEAR}
+            {config.labels.CLEAR}
           </Button>
         )}
       </Group>
@@ -50,17 +50,17 @@ const OrderFilters = ({ filters, onFiltersChange }) => {
       <Grid>
         <Grid.Col span={{ base: 12, sm: 4 }}>
           <TextInput
-            label={FILTER_LABELS.SEARCH}
+            label={config.labels.SEARCH}
             value={filters.search}
-            placeholder={PLACEHOLDERS.SEARCH}
+            placeholder={config.placeholders.SEARCH}
             onChange={(e) => handleFilterChange("search", e.target.value)}
           />
         </Grid.Col>
 
         <Grid.Col span={{ base: 12, sm: 4 }}>
           <Select
-            label={FILTER_LABELS.STATUS}
-            data={STATUS_OPTIONS}
+            label={config.labels.STATUS}
+            data={config.statusOptions}
             value={filters.status}
             onChange={(value) => handleFilterChange("status", value || "")}
             clearable
@@ -69,7 +69,7 @@ const OrderFilters = ({ filters, onFiltersChange }) => {
 
         <Grid.Col span={{ base: 12, sm: 4 }}>
           <Select
-            label={FILTER_LABELS.CLIENT}
+            label={config.labels.CLIENT}
             data={userOptions}
             value={filters.userId}
             onChange={(value) => handleFilterChange("userId", value || "")}
@@ -81,4 +81,4 @@ const OrderFilters = ({ filters, onFiltersChange }) => {
   );
 };
 
-export default OrderFilters;
+export default memo(OrderFilters);
